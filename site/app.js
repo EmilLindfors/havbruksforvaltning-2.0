@@ -7,7 +7,8 @@
   const nf = new Intl.NumberFormat('nb-NO');
   const nf1 = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 1 });
   const fmt = (n) => nf.format(Math.round(n));
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Rømmer HTML og holder tall og paragrafer sammen på linjen (5 940, § 34-2).
+  const esc = (s) => String(s).replace(/(\d) (\d{3})(?!\d)/g, '$1\u00A0$2').replace(/§ (\d+)-(\d+)/g, '§\u00A0$1\u2011$2').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Designsystemet-tagg. color: neutral | accent | info | success | warning | danger
   const tag = (text, color = 'neutral', outline = false) =>
@@ -96,7 +97,8 @@
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
-    if (t.closest('input, select, textarea, [contenteditable="true"]')) return;
+    // Piltastene hører til kontrollen som har fokus: felt, valggrupper og kartet.
+    if (t.closest('input, select, textarea, [contenteditable="true"], [role="radiogroup"], .map')) return;
     let dir = 0;
     if (e.key === 'ArrowRight' || e.key === 'j') dir = 1;
     if (e.key === 'ArrowLeft' || e.key === 'k') dir = -1;
@@ -111,80 +113,106 @@
     slides[idx].scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   });
 
+  // Valggrupper: ett tabbstopp, piltaster flytter og velger.
+  $$('[role="radiogroup"]').forEach((group) => {
+    const radios = $$('[role="radio"]', group);
+    const sync = () => radios.forEach((r) => { r.tabIndex = r.getAttribute('aria-checked') === 'true' ? 0 : -1; });
+    group.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = radios[(radios.indexOf(document.activeElement) + step + radios.length) % radios.length];
+      next.click();
+      next.focus();
+    });
+    group.addEventListener('click', () => setTimeout(sync));
+    sync();
+  });
+
   /* ---------------- 1. Frist mot faktisk ---------------- */
   (function deadlines() {
-    const MAX = 208;
+    const MAX = 104;
+    const NTNU = 'NTNU Samfunnsforskning 2025, vedtak i 2023';
+    const KS = 'KS 27.06.2025, snitt for 2024';
     const rows = [
-      { etat: 'Mattilsynet', kind: 'Uttalelse, standard saksgang', frist: 4, lo: 19, src: 'KS 2025, snitt for 2024' },
-      { etat: 'Mattilsynet', kind: 'Uttalelse, spesielle omstendigheter', frist: 4, lo: 41, src: 'KS 2025, snitt for 2024' },
-      { etat: 'Statsforvalterne', kind: 'Uttalelse, standard saksgang', frist: 4, lo: 29, src: 'KS 2025, snitt for 2024' },
-      { etat: 'Statsforvalterne', kind: 'Uttalelse, spesielle omstendigheter', frist: 4, lo: 57, src: 'KS 2025, snitt for 2024' },
-      { etat: 'Lokalitetssøknader, Nordland', kind: 'Hele saken', frist: 30, lo: 100, hi: 150, src: 'SinkabergHansen via iLaks, 2024', fristTxt: 'ca. 30 uker etter forskriften' },
-      { etat: 'Mattilsynet, Møre og Romsdal', kind: 'Klagebehandling', lo: 104, upto: true, label: 'opptil 2 år', src: 'KS 2025' },
-      { etat: 'Store lokaliteter', kind: 'Konsekvensutredning, 4 saker 2006–2011', lo: 156, hi: 208, label: '3–4 år hver', src: 'Nofima, 2011' },
+      { head: 'Hele saken, fra komplett søknad til vedtak' },
+      { etat: 'Alle saker, median', kind: 'Halvparten går raskere', frist: 22, lo: 24, src: NTNU },
+      { etat: 'Endring av lokalitet', kind: 'Snitt', frist: 22, lo: 27, src: NTNU },
+      { etat: 'Alle saker i Nordland', kind: 'Snitt, median 34 uker', frist: 22, lo: 46, src: NTNU },
+      { etat: 'Ny lokalitet', kind: 'Snitt, også klagesaker og dispensasjoner', frist: 22, lo: 79, src: NTNU },
+      { head: 'Etatenes del av saken' },
+      { etat: 'Mattilsynet', kind: 'Standard saksgang, snitt', frist: 4, lo: 19, src: KS },
+      { etat: 'Statsforvalterne', kind: 'Standard saksgang, snitt', frist: 4, lo: 29, src: KS },
+      { etat: 'Mattilsynet', kind: 'Spesielle omstendigheter, snitt', lo: 41, src: KS, note: 'fristen gjelder ikke direkte' },
+      { etat: 'Statsforvalterne', kind: 'Spesielle omstendigheter, snitt', lo: 57, src: KS, note: 'fristen gjelder ikke direkte' },
+      { etat: 'Klage i Mattilsynet', kind: 'Møre og Romsdal, verste erfaring', frist: 12, lo: 104, upto: true, label: 'opptil 2 år', src: 'KS 27.06.2025' },
     ];
     const pct = (w) => (w / MAX) * 100;
     const chart = $('#deadline-chart');
     let html = '';
+    const data = [];
     for (const r of rows) {
-      const end = r.hi || r.lo;
-      const ratio = r.frist ? (r.hi ? `${nf1.format(r.lo / r.frist)}–${nf1.format(r.hi / r.frist)} × rammen` : `${nf1.format(r.lo / r.frist)} × fristen`) : 'ingen frist';
-      const valTxt = r.label || (r.hi ? `${r.lo}–${r.hi} uker` : `${r.lo} uker`);
-      const tipHtml = `<b>${esc(r.etat)}</b><br>${esc(r.kind)}<br>Frist: ${r.frist ? esc(r.fristTxt || r.frist + ' uker') : 'ingen'}<br>Faktisk: ${esc(valTxt)}<br><span class="muted">Kilde: ${esc(r.src)}</span>`;
+      if (r.head) { html += `<h4 class="dl-head">${esc(r.head)}</h4>`; continue; }
+      data.push(r);
+      const valTxt = r.label || `${r.lo} uker`;
+      const ratio = r.note || `frist ${r.frist} uker`;
+      r.tipHtml = `<b>${esc(r.etat)}</b><br>${esc(r.kind)}<br>${r.frist ? `Frist: ${r.frist} uker` : 'Fristen gjelder ikke direkte'}<br>Faktisk: ${esc(valTxt)}<br><span class="muted">Kilde: ${esc(r.src)}</span>`;
       let bars = '';
       if (r.frist) {
         bars += `<div class="dl-bar within" style="left:0;width:${pct(r.frist)}%"></div>`;
-        bars += `<div class="dl-bar" style="left:${pct(r.frist)}%;width:${pct(r.lo - r.frist)}%"></div>`;
+        bars += `<div class="dl-bar${r.upto ? ' fade' : ''}" style="left:${pct(r.frist)}%;width:${pct(r.lo - r.frist)}%"></div>`;
+        bars += `<div class="dl-frist" style="left:${pct(r.frist)}%"></div>`;
       } else {
-        bars += `<div class="dl-bar${r.upto ? ' fade' : ''}" style="left:0;width:${pct(r.lo)}%"></div>`;
+        bars += `<div class="dl-bar range" style="left:0;width:${pct(r.lo)}%"></div>`;
       }
-      if (r.hi) bars += `<div class="dl-bar range" style="left:${pct(r.lo)}%;width:${pct(r.hi - r.lo)}%"></div>`;
-      if (r.frist) bars += `<div class="dl-frist" style="left:${pct(r.frist)}%"></div>`;
-      const inside = pct(end) > 80;
+      const inside = pct(r.lo) > (chart.clientWidth < 700 ? 60 : 80);
       const valStyle = inside
         ? `right:${100 - pct(r.lo)}%;padding:0 .45rem;margin-right:.35rem;background:var(--surface);border-radius:3px`
-        : `left:${pct(end)}%`;
+        : `left:${pct(r.lo)}%`;
       let grid = '<div class="dl-grid" aria-hidden="true">';
       for (let w = 26; w < MAX; w += 26) grid += `<i class="${w % 52 ? 'minor' : ''}" style="left:${pct(w)}%"></i>`;
       grid += '</div>';
       html += `<div class="dl-row">
         <div class="dl-label"><b>${esc(r.etat)}</b><span>${esc(r.kind)}</span></div>
-        <div class="dl-track" tabindex="0" data-tip="" aria-label="${esc(r.etat)}, ${esc(r.kind)}: ${esc(valTxt)}, ${esc(ratio)}">
+        <div class="dl-track" tabindex="0" role="img" data-tip="" aria-label="${esc(r.etat)}, ${esc(r.kind)}: ${esc(valTxt)}, ${esc(ratio)}">
           ${grid}${bars}
-          <div class="dl-val" style="${valStyle}"><b>${esc(valTxt)}</b><span>${esc(ratio)}</span></div>
+          <div class="dl-val" style="${valStyle}"><b>${esc(valTxt)}</b>${r.frist ? `<span>${esc(ratio)}</span>` : ''}</div>
         </div>
       </div>`;
-      r.tipHtml = tipHtml;
     }
-    html += `<div class="dl-axis" aria-hidden="true">${[0, 52, 104, 156, 208].map((w, i) => `<span style="left:${pct(w)}%">${i === 0 ? '0' : i + ' år'}</span>`).join('')}</div>`;
+    html += `<div class="dl-axis" aria-hidden="true">${[[0, '0'], [26, '½ år'], [52, '1 år'], [78, '1½ år'], [104, '2 år']].map(([w, l]) => `<span style="left:${pct(w)}%">${l}</span>`).join('')}</div>`;
     chart.innerHTML = html;
-    $$('.dl-track', chart).forEach((el, i) => { el.dataset.tip = rows[i].tipHtml; });
+    $$('.dl-track', chart).forEach((el, i) => { el.dataset.tip = data[i].tipHtml; });
   })();
 
   /* ---------------- 1b. Samme sak, to systemer ---------------- */
   (function timeline() {
     const D1 = 1 / 7;
+    // Regneeksempel: snittid per etat i 2024 lagt inn i saksgangen i tidsfristforskriften § 4.
+    // Etatenes frist løper fra de har fått høringsmerknadene, og de arbeider parallelt.
     const TODAY = [
-      { label: 'Kommunen', sub: 'Offentlig ettersyn', bars: [{ s: 0, e: 4, cls: 'neutral', txt: '4 uker' }] },
-      { label: 'Mattilsynet', sub: 'Uttalelse, snitt 19 uker', bars: [{ s: 4, e: 8, cls: 'neutral' }, { s: 8, e: 23, cls: 'late', txt: '15 uker over fristen' }], frist: 8 },
-      { label: 'Stats\u00ADforvalteren', sub: 'Uttalelse, snitt 29 uker', bars: [{ s: 23, e: 27, cls: 'neutral' }, { s: 27, e: 52, cls: 'late', txt: '25 uker over fristen' }], frist: 27 },
-      { label: 'Fylkes\u00ADkommunen', sub: 'Vedtak', bars: [{ s: 52, e: 54, cls: 'neutral' }] },
+      { label: 'Fylkes\u00ADkommunen', sub: 'Sender ut, fatter vedtak', bars: [{ s: 0, e: 2, cls: 'neutral' }, { s: 43, e: 47, cls: 'neutral' }] },
+      { label: 'Kommunen', sub: 'Ettersyn og uttalelse', bars: [{ s: 2, e: 14, cls: 'neutral', txt: '12 uker, fristen' }] },
+      { label: 'Kystverket', sub: 'Vedtak, om lag 4 uker', bars: [{ s: 14, e: 18, cls: 'neutral' }], frist: 18 },
+      { label: 'Fiskeri\u00ADdirektoratet', sub: 'Uttalelse, om lag 4 uker', bars: [{ s: 14, e: 18, cls: 'neutral' }], frist: 18 },
+      { label: 'Mattilsynet', sub: 'Vedtak, snitt 19 uker', bars: [{ s: 14, e: 18, cls: 'neutral' }, { s: 18, e: 33, cls: 'late', txt: '15 uker over fristen' }], frist: 18 },
+      { label: 'Stats\u00ADforvalteren', sub: 'Miljø, snitt 29 uker', bars: [{ s: 14, e: 18, cls: 'neutral' }, { s: 18, e: 43, cls: 'late', txt: '25 uker over fristen' }], frist: 18 },
     ];
-    const etat = (label, sub) => ({ label, sub, bars: [{ s: D1, e: 2, cls: 'ok', txt: '10 virkedager' }] });
+    const etat = (label, sub) => ({ label, sub, bars: [{ s: D1, e: 4, cls: 'prep', txt: 'forbereder' }, { s: 4, e: 6, cls: 'ok', txt: '10 virkedager' }] });
     const NEW = [
       { label: 'Søker', sub: 'Søknad validert', ms: [0] },
-      { label: 'Fylkes\u00ADkommunen', sub: 'Sporvalg, avklaring, vedtak', ms: [D1], bars: [{ s: 4, e: 5, cls: 'ok', txt: 'avklaring' }, { s: 5, e: 6, cls: 'ok', txt: 'vedtak' }] },
+      { label: 'Publikum', sub: 'Offentlig ettersyn', bars: [{ s: D1, e: 4, cls: 'neutral', txt: '4 uker' }] },
       etat('Kommunen', 'Uttalelse'),
       etat('Fiskeri\u00ADdirektoratet', 'Uttalelse'),
-      etat('Mattilsynet', 'Uttalelse'),
-      etat('Kystverket', 'Uttalelse'),
-      etat('Stats\u00ADforvalteren', 'Inkl. utslippstillatelse'),
-      { label: 'Publikum', sub: 'Offentlig ettersyn', bars: [{ s: D1, e: 4, cls: 'neutral', txt: '4 uker' }] },
-      { label: 'Klageinstans', sub: 'Tre ukers klagefrist', bars: [{ s: 6, e: 9, cls: 'dashed', txt: 'klagefrist' }] },
+      etat('Mattilsynet', 'Vedtak'),
+      etat('Kystverket', 'Vedtak'),
+      etat('Stats\u00ADforvalteren', 'Miljøvurdering'),
+      { label: 'Fylkes\u00ADkommunen', sub: 'Sporvalg, avklaring, vedtak', ms: [D1], bars: [{ s: 6, e: 8, cls: 'ok', txt: 'vedtak' }] },
+      { label: 'Klage', sub: 'Tre ukers klagefrist', bars: [{ s: 8, e: 11, cls: 'dashed', txt: 'klagefrist' }] },
     ];
     const MARKS = {
-      today: [{ x: 30, label: 'Forskriftens ramme ≈ 30 uker', dash: true }],
-      new: [{ x: 6, label: 'Vedtak uke 6', dash: true }],
+      today: [{ x: 22, label: 'Forskriftens ramme: 22 uker', dash: true }],
+      new: [{ x: 8, label: 'Vedtak uke 8', dash: true }],
     };
 
     let D = 56;
@@ -213,7 +241,7 @@
       }
       html += '<div class="g-playhead"></div>';
       body.innerHTML = html;
-      $$('.g-mark[data-tip]', body).forEach((el) => { el.dataset.tip = `<b>Frist</b><br>Fire uker etter at etaten fikk saken (uke ${el.dataset.x})`; });
+      $$('.g-mark[data-tip]', body).forEach((el) => { el.dataset.tip = `<b>Frist</b><br>Fire uker etter at etaten fikk høringsmerknadene (uke ${el.dataset.x})`; });
     }
     build('today', TODAY);
     build('new', NEW);
@@ -247,31 +275,29 @@
     }
 
     function whoToday(w) {
-      if (w < 4) return 'kommunen';
-      if (w < 23) return 'Mattilsynet';
-      if (w < 52) return 'Statsforvalteren';
-      if (w < 54) return 'fylkeskommunen';
+      if (w < 14) return 'kommunen';
+      if (w < 33) return 'Mattilsynet og Statsforvalteren';
+      if (w < 43) return 'Statsforvalteren';
+      if (w < 47) return 'fylkeskommunen';
       return null;
     }
     function statusToday(w) {
-      const wk = Math.floor(w);
-      if (w < 4) return 'Offentlig ettersyn i kommunen. Sektoretatene har ikke fått saken ennå.';
-      if (w < 8) return 'Saken ligger hos Mattilsynet. Fristen på fire uker løper.';
-      if (w < 23) return `Saken ligger fortsatt hos Mattilsynet. Fristen gikk ut i uke 8, for ${wk - 8 || 'under én'} ${wk - 8 === 1 ? 'uke' : 'uker'} siden. Ingen konsekvens.`;
-      if (w < 27) return 'Mattilsynet har svart. Saken går videre til Statsforvalteren, og en ny frist på fire uker begynner.';
-      if (w < 52) return `Saken ligger hos Statsforvalteren. Fristen gikk ut i uke 27.${w >= 30 ? ' Forskriftens ramme for hele saken, ca. 30 uker, er passert.' : ''}`;
-      if (w < 54) return 'Fylkeskommunen skriver vedtak, ett år etter søknaden.';
-      return 'Vedtak i uke 54. I Nordland har slike saker tatt 100–150 uker.';
+      if (w < 2) return 'Fylkeskommunen sender søknaden til kommunen og etatene.';
+      if (w < 14) return 'Saken er på offentlig ettersyn og til uttalelse i kommunen. Etatene har søknaden, men fristen deres begynner først når de får høringsmerknadene.';
+      if (w < 18) return 'Høringsmerknadene er sendt ut. Alle fire etater har fire uker på seg.';
+      if (w < 33) return `Fristen gikk ut i uke 18. Mattilsynet og Statsforvalteren har ikke svart.${w >= 22 ? ' Forskriftens ramme for hele saken, 22 uker, er passert.' : ''}`;
+      if (w < 43) return 'Mattilsynet har svart. Alt annet er klart, og saken venter på Statsforvalteren.';
+      if (w < 47) return 'Fylkeskommunen har fått det siste svaret og skriver vedtak.';
+      return 'Vedtak i uke 47. Snittet for nye lokaliteter var enda høyere, 79 uker i 2023, fordi noen saker tar svært lang tid.';
     }
     function statusNew(w) {
-      if (w < D1) return 'Søknaden er sendt og validert automatisk. Den kan ikke erklæres ufullstendig på grunn av formalia.';
-      if (w < 2) return 'Alle fem etater vurderer samtidig i samme sakmappe, med frist på 10 virkedager. Høringen er i gang.';
-      if (w < 4) return 'Etatene har svart. Offentlig ettersyn pågår til uke 4.';
-      if (w < 5) return 'Fylkeskommunen avklarer motstrid mellom etatene og svarer på innspill.';
-      if (w < 6) return 'Vedtaket skrives, kontrolleres juridisk og signeres av en navngitt saksbehandler.';
-      if (w < 9) return 'Vedtak fattet i uke 6 og publisert i eInnsyn og Akvakulturregisteret. Klagefristen løper til uke 9.';
+      if (w < D1) return 'Søknaden er sendt, og kravene som kan sjekkes maskinelt, er sjekket.';
+      if (w < 4) return 'Offentlig ettersyn. Etatene har saken og forbereder seg, men konkluderer ikke før høringen er ferdig.';
+      if (w < 6) return 'Høringen er ferdig. Kommunen og fire etater konkluderer samtidig, med innspillene foran seg.';
+      if (w < 8) return 'Fylkeskommunen avklarer motstrid mellom etatene, svarer på innspill og skriver vedtaket.';
+      if (w < 11) return 'Vedtak fattet i uke 8. Klagefristen løper til uke 11.';
       const who = whoToday(w);
-      return `Vedtaket er endelig. ${who ? `I dagens system ligger den samme saken fortsatt hos ${who}.` : 'Dagens system har også fattet vedtak nå, 48 uker senere.'}`;
+      return `Klagefristen er ute. ${who ? `I dagens system ligger den samme saken fortsatt hos ${who}.` : 'Dagens system har også fattet vedtak nå, 39 uker senere.'}`;
     }
 
     function setWeek(w) {
@@ -288,8 +314,11 @@
         });
         $$('.g-ms', p).forEach((el) => el.classList.toggle('future', +el.dataset.t > week));
       }
-      $('.tl-status .txt', panels.today).textContent = statusToday(week);
-      $('.tl-status .txt', panels.new).textContent = statusNew(week);
+      // Skriv bare når teksten endres, så skjermlesere ikke får samme melding for hvert bilde.
+      for (const [sys, txt] of [['today', statusToday(week)], ['new', statusNew(week)]]) {
+        const el = $('.tl-status .txt', panels[sys]);
+        if (el.textContent !== txt) el.textContent = txt;
+      }
     }
 
     let raf = null, last = 0;
@@ -333,93 +362,94 @@
     const MAXY = 9;
     const CASES = [
       {
-        id: 'watermoon', name: 'Watermoon', sub: 'Lukket anlegg, Hardangerfjorden',
+        id: 'watermoon', name: 'Watermoon', sub: 'Lukkede enheter, Hardangerfjorden',
         bar: { lo: 3.3, hold: [0.35, 2.92] }, todayTxt: '3,3 år, herav 2,5 år på vent',
-        newBar: [0, 1 / 52], newTxt: 'svar dag 1 fra resipientregnskapet',
-        title: 'Watermoon: svaret kom etter 3,3 år, men kunnskapen kunne ligget klar',
+        newTxt: 'kjent grense før søknaden ble skrevet',
+        title: 'Watermoon: 2,5 år på vent til fjordens tåleevne var utredet',
         story: [
-          'Eide Fjordbruk søkte om å utvide lokaliteten Brandaskuta i Hardangerfjorden fra 2 340 til 5 940 tonn MTB, med fire lukkede Watermoon-enheter i tillegg til de åpne merdene. Kommunen anbefalte innvilgelse, og høringen ga ingen merknader.',
-          'Avslaget kan være faglig riktig. Poenget er at 2,5 år gikk med til å vente på kunnskap som et løpende resipientregnskap ville hatt klar, og at regelverket ikke tilbyr noen rask vei for å bytte åpne merder med lukkede.',
+          'Eide Fjordbruk søkte om å utvide Brandaskuta fra 2 340 til 5 940 tonn MTB med fire lukkede enheter i tillegg til de åpne merdene. Våren 2023 satte Statsforvalteren alle nye søknader i fjorden på vent.',
+          'Avslaget er grundig begrunnet: oksygenet i bunnvannet faller og nærmer seg grensen for god tilstand, sinkverdiene er nær grenseverdien, og tre søknader i samme vannforekomst ville gitt 9 540 tonn mer MTB. Saken er et argument for å ha kunnskapen klar, ikke for at svaret burde vært ja.',
         ],
         events: [
-          { d: 'Desember 2022', t: 'Søknad om utvidelse fra 2 340 til 5 940 tonn MTB, med lukkede Watermoon-enheter.' },
-          { d: 'Våren 2023', t: 'Statsforvalteren setter alle søknader i fjorden på vent til HI har levert ny kunnskap om fjordens tåleevne.', bad: true },
-          { d: 'November 2025', t: 'HI leverer kunnskapen.' },
-          { d: 'Mars 2026', t: 'Avslag fordi samlet utslipp ville øke. Lukkede anlegg krever individuell utslippstillatelse, mens åpne merder følger standardkrav i forskrift. Eide varsler klage.', end: true },
+          { d: 'Desember 2022', t: 'Søknad om utvidelse fra 2 340 til 5 940 tonn MTB.' },
+          { d: 'Våren 2023', t: 'Alle nye søknader i Hardangerfjorden settes på vent til Havforskningsinstituttet (HI) har levert nytt kunnskapsgrunnlag.', bad: true },
+          { d: 'November 2025', t: 'HI leverer rapporten «Hardangerfjorden under press».' },
+          { d: 'Mars 2026', t: 'Avslag. Statsforvalteren peker også på at det finnes svært lite erfaringsdata om rensegraden i slike anlegg.', end: true },
         ],
-        newSys: 'Svar på dag 1 fra resipientregnskapet om økningen får plass i fjorden. En variant som bytter åpne merder mot lukkede uten økt samlet utslipp, kunne gått som rask vei i spor A.',
-        src: 'Statsforvalteren i Vestland, vedtak 26.03.2026; iLaks 29.03.2026',
+        newSys: 'Tilstand og ledig kapasitet er oppdatert og åpent før søknaden skrives. Søkeren ser at det ikke er plass til 3 600 tonn, og kan i stedet søke om å bytte ut åpne merder.',
+        src: 'Statsforvalteren i Vestland, vedtak 26.03.2026',
       },
       {
-        id: 'blar', name: 'Blár', sub: 'Utviklingstillatelser, Octopus',
-        bar: { lo: 8 }, todayTxt: 'om lag 8 år',
-        newTxt: 'avklaring på måneder',
-        title: 'Blár: om lag åtte år og kritikk fra Sivilombudet',
+        id: 'lysefjorden', name: 'Lysefjorden', sub: 'To lukkede anlegg, Rogaland',
+        bar: { lo: 4.95 }, todayTxt: 'nesten 5 år til et nei',
+        newTxt: 'mangler oppdaget på dag 0',
+        title: 'Lysefjorden: nesten fem år før svaret kom',
         story: [
-          'Roxel Aqua, i dag Blár, søkte 16. november 2017 om 14 utviklingstillatelser for havbrukskonseptet Octopus, dagen før ordningen stengte.',
+          'Grieg Seafood søkte om to nye lokaliteter, Mulen og Krossnes, med lukket eller delvis lukket teknologi. Statsforvalteren fikk søknadene i november 2021 og avslo dem i oktober 2026.',
+          'Begrunnelsen er fjordens tilstand: grunne terskler, lite oksygen i dypet og en vannforekomst som er i ferd med å bli dårligere. Statsforvalteren skriver selv at saksbehandlingen tok lang tid, blant annet fordi opplysninger måtte hentes inn.',
         ],
         events: [
-          { d: 'November 2017', t: 'Søknad om 14 utviklingstillatelser.' },
-          { d: 'November 2018', t: 'Fiskeridirektoratet avslår.' },
-          { d: '2021–2022', t: 'Nærings- og fiskeridepartementet opphever avslaget i mars 2021, men omgjør sitt eget vedtak i november 2022.', bad: true },
-          { d: '31. mai 2024', t: 'Sivilombudet konkluderer med at departementet ikke hadde grunnlag for omgjøringen. Departementet lar deretter flere svarfrister fra ombudet gå ut.', bad: true },
-          { d: '28. november 2025', t: 'Etter at departementet har gjort om omgjøringen, får Blár 9,3 av 14 omsøkte utviklingstillatelser fra Fiskeridirektoratet.', end: true },
+          { d: 'November 2021', t: 'Statsforvalteren mottar søknadene fra fylkeskommunen.' },
+          { d: 'Juni 2022', t: 'Søkeren sender modellering av utslippene, etter spørsmål i mars.' },
+          { d: 'Oktober 2022', t: 'Mattilsynet gir tilsagn om godkjenning av Mulen, med forbehold.' },
+          { d: 'Mars 2025', t: 'Statsforvalteren opplyser at saken er stilt i bero fordi forundersøkelser og vurdering av biologisk mangfold mangler.', bad: true },
+          { d: 'September 2025', t: 'Varsel om avslag, tre måneder etter at dokumentasjonen kom.' },
+          { d: 'Oktober 2026', t: 'Avslag etter vannforskriften. «Dette er ikke et nei til lukket oppdrett», sier Statsforvalteren til iLaks.', end: true },
         ],
-        newSys: 'Frist for klageinstansen og sporbar saksgang. Avklaring på måneder.',
-        src: 'Sivilombudet, sak 2022/6056; Stortinget, Dokument 15:544 (2024–2025); iLaks 02.12.2025',
-      },
-      {
-        id: 'sjomat', name: 'Norsk Sjømat', sub: 'Visningstillatelser, Stranda',
-        bar: { lo: 3, open: true }, todayTxt: 'over 3 år uten svar',
-        newTxt: 'status synlig, frist med konsekvens',
-        title: 'Norsk Sjømat: tre år uten svar',
-        story: [
-          'Norsk Sjømat på Stranda søkte om to visningstillatelser. Tre år senere var saken fortsatt uavklart.',
-        ],
-        events: [
-          { d: 'Mai 2016', t: 'Søknad om to visningstillatelser.' },
-          { d: 'Januar 2019', t: 'Saken er fortsatt uavklart. Fiskeriministeren kan ikke gi noen tidsramme, med henvisning til arbeidsbelastning i direktorat og departement.', bad: true },
-          { d: 'Juni 2019', t: 'Betinget tilsagn om én visningstillatelse. Tilsagnet faller senere bort etter at Fylkesmannen går imot kommunens dispensasjon for lokalitetene.' },
-          { d: 'Februar 2021', t: 'Saken om nye lokaliteter er fortsatt uavklart i departementet.', bad: true },
-        ],
-        newSys: 'Søkeren ser hvor saken ligger. Fristene har konsekvens, og tid per etat publiseres.',
-        src: 'iLaks 30.01.2019 og 19.06.2019; Stortinget, Dokument 15:1356 (2020–2021)',
+        newSys: 'Kravene til forundersøkelser sjekkes før innsending, og tilstanden i fjorden er synlig for søkeren. Et nei på åtte uker er bedre for alle enn et nei etter fem år.',
+        src: 'Statsforvalteren i Rogaland, vedtak 23.10.2026; iLaks 30.10.2026',
       },
       {
         id: 'nordland', name: 'Nordland', sub: 'Lokalitetssøknader',
-        bar: { lo: 100 / 52, hi: 150 / 52 }, todayTxt: '100–150 uker',
-        newBar: [6 / 52, 8 / 52], newTxt: '6–8 uker i spor B',
-        title: 'Nordland: samme lov, svært ulik praksis',
+        bar: { lo: 46 / 52 }, todayTxt: 'snitt 46 uker, enkelte over 100',
+        newBar: [8 / 52, 10 / 52], newTxt: '8–10 uker i spor B',
+        title: 'Nordland: samme regelverk, mer enn dobbelt så lang tid som i Vestland',
         story: [
-          'SinkabergHansen oppga i 2024 saksbehandlingstider på 100–150 uker. Lovundlaks visste ikke hvor høstsmolten skulle settes ut, og oppdrettere måtte slakte ut fisk for tidlig fordi økt MTB ikke ble behandlet i tide.',
-          'Etter hvert ble saker fordelt til statsforvaltere i andre fylker. At køen kan løses ved å flytte saker, viser at problemet er kapasitet og praksis, ikke regelverket.',
+          'I 2023 tok lokalitetssaker 46 uker i snitt i Nordland. Medianen var 34 uker, mot 16 i Vestland. SinkabergHansen fortalte i 2024 om flere saker på godt over 100 uker, noen på 150.',
+          'Sakene kan være ulike, så forskjellen måler ikke bare effektivitet. Men uten åpne tall per embete går det ikke an å skille ulik praksis fra ulike saker.',
         ],
         mini: {
-          title: 'Andel søknader om store lokaliteter klarert siden 2019',
-          note: 'Bård Ludvig Thorheim, 2023',
-          rows: [['Nordland', 4, true], ['Trøndelag', 75], ['Troms og Finnmark', 85]],
+          title: 'Median behandlingstid i 2023, uker', max: 50, unit: '',
+          note: 'NTNU Samfunnsforskning, 2025',
+          rows: [['Vestland', 16], ['Troms og Finnmark', 20], ['Rogaland', 23], ['Trøndelag', 30], ['Nordland', 34, true], ['Møre og Romsdal', 46]],
         },
-        events: [
-          { d: '2023', t: 'Bare 4 % av søknadene om store lokaliteter siden 2019 er klarert i Nordland.', bad: true },
-          { d: '2024', t: 'Saksbehandlingstid på 100–150 uker, mot forskriftens ca. 30 uker.', bad: true },
-          { d: 'Senere', t: 'Saker fordeles til statsforvaltere i andre fylker.' },
-        ],
-        newSys: 'Felles regler og sakmappe. Saker fordeles automatisk mellom embeter når køen vokser.',
-        src: 'iLaks 03.05.2024; Statsforvalteren i Nordland',
+        events: [],
+        newSys: 'Tid per etat og embete publiseres løpende. Når køen vokser ett sted, flyttes saker til et embete med ledig kapasitet.',
+        src: 'NTNU Samfunnsforskning 2025, vedlegg 7; iLaks 03.05.2024. Rogaland (21) og Møre og Romsdal (14) hadde få saker.',
       },
       {
-        id: 'p15', name: 'Akvakulturloven § 15', sub: 'Parallell som ikke brukes',
-        todayTxt: 'plan først, så lokalitet',
-        newTxt: 'parallell som standard',
-        title: 'Akvakulturloven § 15: parallell behandling som ikke brukes',
+        id: 'blar', name: 'Blár', sub: 'Utviklingstillatelser, klagesak',
+        bar: { lo: 8 }, todayTxt: 'om lag 8 år',
+        newTxt: 'egen frist for departementet',
+        title: 'Blár: ett år til vedtak, sju år med klage og omgjøring',
         story: [
-          'Loven lar kommunen samtykke til at en lokalitetssøknad behandles mens dispensasjon eller planendring pågår. Advokatene Lars S. Alsaker og Halfdan Mellbye skrev i 2021 at flere fylkeskommuner likevel venter til planspørsmålet er avklart.',
-          'Resultatet er behandling i sekvens der Stortinget har åpnet for parallell.',
+          'Roxel Aqua, i dag Blár, søkte i november 2017 om 14 utviklingstillatelser. Fiskeridirektoratet svarte på ett år. Resten av tiden gikk til klage, omgjøring og ny behandling.',
+          'Særtillatelser er ikke omfattet av tidsfristforskriften. Saken viser derfor et annet hull enn lokalitetssakene: når departementet er klageinstans, finnes det ingen frist.',
+        ],
+        events: [
+          { d: 'November 2017', t: 'Søknad om 14 utviklingstillatelser.' },
+          { d: 'November 2018', t: 'Fiskeridirektoratet avslår. Selskapet klager i januar 2019.' },
+          { d: 'Mars 2021', t: 'Nærings- og fiskeridepartementet opphever avslaget, vel to år etter klagen.', bad: true },
+          { d: 'November 2022', t: 'Departementet omgjør sitt eget vedtak, delvis etter kritikk fra Sivilombudet i en annen sak.', bad: true },
+          { d: 'Mai 2024', t: 'Sivilombudet mener departementet ikke hadde grunnlag for omgjøringen. Departementet oversitter deretter svarfrister.', bad: true },
+          { d: 'November 2025', t: 'Blár får 9,3 av 14 omsøkte tillatelser.', end: true },
+        ],
+        newSys: 'Klageinstansen får hele sakmappen med en gang og en frist som også gjelder departementet.',
+        src: 'Sivilombudet, sak 2022/6056; Stortinget, Dokument 15:544 (2024–2025); iLaks 02.12.2025',
+      },
+      {
+        id: 'p15', name: 'Akvakulturloven § 15', sub: 'Plan og lokalitet samtidig',
+        todayTxt: 'plan først, så lokalitet',
+        newTxt: 'samtidig når kommunen samtykker',
+        title: 'Akvakulturloven § 15: adgangen finnes, men brukes ikke alltid',
+        story: [
+          'Kommunen kan samtykke til at en lokalitetssøknad behandles mens dispensasjon eller planendring pågår. Advokatene Lars S. Alsaker og Halfdan Mellbye skrev i et debattinnlegg i 2021 at flere fylkeskommuner likevel venter til planspørsmålet er avklart.',
+          'Vi har ikke funnet tall på hvor vanlig dette er. Det bør være noe av det første en åpen statistikk viser.',
         ],
         schematic: true,
         events: [],
-        newSys: 'Parallell behandling er standard i plattformen. Sekvens krever begrunnelse.',
-        src: 'iLaks 22.10.2021',
+        newSys: 'Samtidig behandling er hovedregelen når kommunen samtykker. Å vente krever begrunnelse.',
+        src: 'iLaks 22.10.2021 (debattinnlegg)',
       },
     ];
 
@@ -461,8 +491,8 @@
       let html = `<p class="eyebrow">Sak</p><h3>${esc(c.title)}</h3>`;
       html += c.story.map((s) => `<p class="story">${esc(s)}</p>`).join('');
       if (c.mini) {
-        html += `<div class="mini-bars" role="table" aria-label="${esc(c.mini.title)}"><p class="small" style="grid-template-columns:none;display:block">${esc(c.mini.title)} <span style="color:var(--ink-3)">(${esc(c.mini.note)})</span></p>`;
-        html += c.mini.rows.map(([n, v, hl]) => `<div role="row"><span role="cell">${esc(n)}</span><span class="b" role="cell"><i class="${hl ? 'hl' : ''}" style="width:${v}%"></i></span><span class="v" role="cell">${v} %</span></div>`).join('');
+        html += `<div class="mini-bars" role="table" aria-label="${esc(c.mini.title)}"><p class="small" style="grid-template-columns:none;display:block">${esc(c.mini.title)} (${esc(c.mini.note)})</p>`;
+        html += c.mini.rows.map(([n, v, hl]) => `<div role="row"><span role="cell">${esc(n)}</span><span class="b" role="cell"><i class="${hl ? 'hl' : ''}" style="width:${(v / c.mini.max) * 100}%"></i></span><span class="v" role="cell">${v}${c.mini.unit}</span></div>`).join('');
         html += '</div>';
       }
       if (c.schematic) {
@@ -491,18 +521,20 @@
   /* ---------------- 3. Årsaker og prinsipper ---------------- */
   (function causes() {
     const ROWS = [
-      ['Frister uten konsekvens', 'Tidsfristforskriften § 7 gjør oversittede frister rettslig kostnadsfrie. Det gjelder også klageinstanser, inkludert departementet.',
-        'Frister med konsekvens og full åpenhet', 'Søkeren ser hvor saken ligger. Saksbehandlingstid per etat og embete publiseres løpende.'],
-      ['Sekvens i stedet for parallell', 'Søknaden går gjennom kommune og etater etter tur, og planspørsmål avklares ofte før resten starter, selv der loven tillater parallell behandling.',
-        'Parallell som hovedregel', 'Alle etater og kommunen jobber samtidig. Sekvens krever begrunnelse.'],
-      ['Kunnskap settes sammen sak for sak', 'Dataene om fjordenes tilstand finnes i Vannmiljø, TEOTIL og HIs modeller, men settes sammen for hånd. Når kunnskapen mangler, stanser alle saker i området.',
-        'Kunnskap på forhånd', 'Hva fjordene tåler og hvor sårbar natur finnes, holdes løpende oppdatert og er åpent tilgjengelig.'],
-      ['Søknader som ikke er komplette', 'Klokken nullstilles når en søknad erklæres ufullstendig, og den samme dokumentasjonen sendes som separate vedlegg til flere etater.',
-        'Én søknad, data én gang. Komplett før start.', 'Alt som finnes i offentlige registre, hentes automatisk. Krav som kan sjekkes maskinelt, sjekkes før innsending.'],
-      ['Tyngre prosess for renere teknologi', 'Åpne merder er regulert av standardkrav; lukkede anlegg trenger individuell tillatelse. Det finnes ingen standard vei for å bytte åpent mot lukket.',
-        'Proporsjonalitet', 'Enkle saker og saker som reduserer belastningen, får en rask vei. Kompliserte saker får den tiden de trenger, men med frister.'],
-      ['Ingen ser helheten', 'Fylkeskommunen koordinerer, men har ingen myndighet over sektoretatene. Ingen publiserer saksbehandlingstid per etat og embete.',
-        'Felles sakmappe og åpne nøkkeltall', 'Etatene deler samme sakmappe. Saker kan fordeles mellom embeter når køen vokser.'],
+      ['Frister uten konsekvens', 'Etter tidsfristforskriften § 7 har brutte frister ingen betydning for vedtaket og gir ingen rett til erstatning. Klager på etatenes vedtak har tolv ukers frist. Klager til departementet har ingen tallfestet frist.',
+        'Frister som merkes', 'Søkeren ser hvor saken ligger. Brudd publiseres, reduserer gebyret og utløser at saken flyttes.'],
+      ['For få folk på de tyngste sakene', 'KS og NTNU peker på manglende kapasitet og kompetanse i Mattilsynet og hos statsforvalterne som en del av årsaken. Det løses ikke av en plattform alene.',
+        'Kapasitet der køen er', 'Saker fordeles mellom embeter, og tiden som spares på innhenting, brukes på de vanskelige sakene. Behovet for flere folk måles og sies høyt.'],
+      ['Kunnskap samles inn sak for sak', 'Manglende eller usikker kunnskap er omtalt i 125 av 139 avslag fra 2020 til 2024. Når kunnskapen mangler, kan alle saker i en fjord stoppe.',
+        'Kunnskap på forhånd', 'Tilstand, tåleevne og sårbar natur holdes oppdatert og åpent, med avklarte grenser for hva som er akseptabelt.'],
+      ['Etatenes klokke starter sent', 'Etatene får søknaden tidlig, men fristen deres løper først når kommunen er ferdig med høring og uttalelse. Det kan ta tolv uker.',
+        'Forberedelse fra dag 1', 'Alle ser det samme fra første dag og konkluderer samtidig når høringen er ferdig.'],
+      ['Søknader som ikke er komplette', 'Fristen løper fra komplett søknad. Behov for tilleggsdokumentasjon underveis er en av årsakene NTNU trekker fram når saker drar ut.',
+        'Komplett før start', 'Opplysninger det offentlige allerede har, hentes automatisk. Krav som kan sjekkes maskinelt, sjekkes før innsending.'],
+      ['Krav etter teknologi, ikke etter utslipp', 'Åpne merder følger som hovedregel standardkrav i forskrift. Lukkede anlegg med vanninntak og avløp trenger egen tillatelse, også når de erstatter åpne merder.',
+        'Krav etter dokumentert utslipp', 'En felles standard for å måle rensegrad gir samme krav for samme utslipp. Endringer som reduserer belastningen, får en rask vei.'],
+      ['Ingen styrer helheten', 'Fylkeskommunen koordinerer, men har ingen myndighet over etatene og ingen virkemidler når fristen brytes.',
+        'Én ansvarlig', 'En utpekt sakseier kan kalle inn til avklaring og flytte saken videre når den står.'],
     ];
     $('#causes').innerHTML = ROWS.map(([c, cp, f, fp], i) => `<div class="cause">
       <span class="i">${String(i + 1).padStart(2, '0')}</span>
@@ -512,37 +544,52 @@
     </div>`).join('');
   })();
 
-  /* ---------------- Felles modell for resipientregnskapet (eksempeldata) ---------------- */
+  /* ---------------- Felles modell for resipientregnskapet (eksempeldata) ----------------
+     coef: utslipp per tonn MTB (tonn/år), illustrativt nivå.
+     part: andelen av utslippet som er partikler og derfor kan samles opp som slam.
+     Nitrogen og fosfor er regnet fra Wang mfl. 2012 (17 av 62 og 44 av 70 prosent av fôrets innhold).
+     Organisk stoff er forenklet til bare partikler.
+     o2: oksygen i bunnvannet (ml/l). 3,5 er grensen mellom god og moderat tilstand. */
   const STOFF = [
-    { k: 'N', name: 'Nitrogen', coef: 0.04 },
-    { k: 'P', name: 'Fosfor', coef: 0.006 },
-    { k: 'O', name: 'Organisk stoff', coef: 0.2 },
+    { k: 'N', name: 'Nitrogen', coef: 0.04, part: 0.27 },
+    { k: 'P', name: 'Fosfor', coef: 0.006, part: 0.63 },
+    { k: 'O', name: 'Organisk stoff', coef: 0.2, part: 1 },
   ];
+  const O2_MIN = 3.5;
+  const O2_WATCH = 4;
+  const MARGIN = 80; // prosent av kapasiteten; over dette kreves særskilt vurdering
   const BODIES = [
-    { id: 'ytre', name: 'Ytre kyst', type: 'Åpen kyst', cap: { N: 900, P: 120, O: 4000 }, load: { N: 380, P: 44, O: 1500 }, site: 3900 },
-    { id: 'ytrefj', name: 'Ytre fjord', type: 'Fjord, god vannutskiftning', cap: { N: 520, P: 70, O: 2400 }, load: { N: 300, P: 41, O: 1500 }, site: 2340 },
-    { id: 'midt', name: 'Midtfjorden', type: 'Fjord', cap: { N: 400, P: 52, O: 1800 }, load: { N: 290, P: 38, O: 1250 }, site: 3120 },
-    { id: 'nord', name: 'Nordarmen', type: 'Sidearm', cap: { N: 180, P: 24, O: 800 }, load: { N: 120, P: 19, O: 600 }, site: 1560 },
-    { id: 'indre', name: 'Indre fjord', type: 'Smal fjordarm', cap: { N: 220, P: 30, O: 900 }, load: { N: 205, P: 29, O: 880 }, site: 2340 },
-    { id: 'pollen', name: 'Sørpollen', type: 'Terskelfjord, svak utskiftning', cap: { N: 60, P: 8, O: 250 }, load: { N: 66, P: 8.5, O: 270 }, site: 1170 },
+    { id: 'ytre', name: 'Ytre kyst', type: 'Åpen kyst', cap: { N: 900, P: 120, O: 4000 }, load: { N: 380, P: 44, O: 1500 }, site: 3900, o2: 5.8, trend: 'stabilt', queue: 0 },
+    { id: 'ytrefj', name: 'Ytre fjord', type: 'Fjord, god vannutskiftning', cap: { N: 520, P: 70, O: 2400 }, load: { N: 300, P: 41, O: 1500 }, site: 2340, o2: 5.2, trend: 'stabilt', queue: 3120 },
+    { id: 'midt', name: 'Midtfjorden', type: 'Fjord', cap: { N: 400, P: 52, O: 1800 }, load: { N: 290, P: 38, O: 1250 }, site: 3120, o2: 4.7, trend: 'stabilt', queue: 2340 },
+    { id: 'nord', name: 'Nordarmen', type: 'Sidearm', cap: { N: 180, P: 24, O: 800 }, load: { N: 120, P: 15, O: 500 }, site: 1560, o2: 3.8, trend: 'fallende', queue: 780 },
+    { id: 'indre', name: 'Indre fjord', type: 'Smal fjordarm', cap: { N: 220, P: 30, O: 900 }, load: { N: 205, P: 29, O: 880 }, site: 2340, o2: 3.6, trend: 'fallende', queue: 1560 },
+    { id: 'pollen', name: 'Sørpollen', type: 'Terskelfjord, svak utskiftning', cap: { N: 60, P: 8, O: 250 }, load: { N: 66, P: 8.5, O: 270 }, site: 1170, o2: 2.9, trend: 'fallende', queue: 0 },
   ];
-  function applyAction(body, act, mtb, rens) {
-    const r = rens / 100;
+  // rens: andel av partiklene som samles opp (0–100). Løste næringsstoffer går ut uansett.
+  const kept = (s, rens) => 1 - (rens / 100) * s.part;
+  function applyAction(body, act, mtb, rens, withQueue = false) {
     const out = {};
     for (const s of STOFF) {
       let add = 0;
       if (act === 'open') add = mtb * s.coef;
-      else if (act === 'closed') add = mtb * s.coef * (1 - r);
-      else if (act === 'swap') add = -body.site * s.coef * r;
-      const after = body.load[s.k] + add;
-      out[s.k] = { add, after, pct: (after / body.cap[s.k]) * 100, basePct: (body.load[s.k] / body.cap[s.k]) * 100 };
+      else if (act === 'closed') add = mtb * s.coef * kept(s, rens);
+      else if (act === 'swap') add = -body.site * s.coef * (1 - kept(s, rens));
+      const queue = withQueue ? body.queue * s.coef : 0;
+      const before = body.load[s.k] + queue;
+      const after = before + add;
+      out[s.k] = { add, queue, after, pct: (after / body.cap[s.k]) * 100, beforePct: (before / body.cap[s.k]) * 100, basePct: (body.load[s.k] / body.cap[s.k]) * 100 };
     }
     out.max = Math.max(...STOFF.map((s) => out[s.k].pct));
     return out;
   }
-  function maxMtb(body, factor) {
+  function maxMtb(body, closed, rens, withQueue = false) {
+    if (body.o2 < O2_MIN) return 0;
     let m = Infinity;
-    for (const s of STOFF) m = Math.min(m, (body.cap[s.k] - body.load[s.k]) / (s.coef * factor));
+    for (const s of STOFF) {
+      const room = body.cap[s.k] - body.load[s.k] - (withQueue ? body.queue * s.coef : 0);
+      m = Math.min(m, room / (s.coef * (closed ? kept(s, rens) : 1)));
+    }
     return Math.max(0, Math.floor(m / 390) * 390);
   }
 
@@ -574,21 +621,23 @@
       const act = type === 'bytte' ? 'swap' : tech === 'closed' ? 'closed' : 'open';
       const res = applyAction(body, act, mtb, 60);
       const within = STOFF.every((s) => res[s.k].after <= body.cap[s.k] + 1e-9);
+      const tight = within && res.max > MARGIN && act !== 'swap';
       const worst = STOFF.reduce((a, s) => (res[s.k].pct > res[a.k].pct ? s : a), STOFF[0]);
       const rules = [
         { ok: true, t: 'Lokaliteten ligger i område avsatt til akvakultur', s: 'Kystsoneplan, hentet automatisk' },
+        { ok: body.o2 >= O2_MIN, t: 'Vannforekomsten har minst god tilstand', s: `Oksygen i bunnvannet ${nf1.format(body.o2)} ml/l, grense ${nf1.format(O2_MIN)}` },
         {
           ok: within,
-          t: type === 'bytte' ? 'Tiltaket reduserer samlet utslipp' : 'Søkt MTB er innenfor resipientens handlingsrom',
-          s: `Resipientregnskap Midtfjorden: ${fmt(res[worst.k].pct)} % av kapasiteten for ${worst.name.toLowerCase()} brukt etter tiltaket${tech === 'closed' ? ' (60 % rensegrad)' : ''}`,
+          t: type === 'bytte' ? 'Utslippet av alle stoffer går ned' : 'Søkt MTB får plass innenfor kapasiteten',
+          s: `Midtfjorden: ${fmt(res[worst.k].pct)} % av kapasiteten for ${worst.name.toLowerCase()} brukt etter tiltaket${tech === 'closed' ? ', med 60 % av slammet samlet opp' : ''}`,
         },
         { ok: f.strom.checked, na: type === 'bytte', t: 'Strømmåling er vedlagt', s: 'Akvakulturforskriften' },
         { ok: f.bunn.checked, na: type === 'bytte', t: 'Bunnundersøkelse er vedlagt', s: 'NS 9410' },
         { ok: f.fort.checked, t: 'Fortøyningsanalyse er vedlagt', s: 'NS 9415' },
-        { ok: f.rens.checked, na: tech !== 'closed', t: 'Rensegrad for lukket anlegg er dokumentert', s: 'Standard for måling og verifisering' },
+        { ok: f.rens.checked, na: tech !== 'closed', t: 'Oppsamling av slam er dokumentert', s: 'Krever en felles målestandard, som ikke finnes i dag' },
       ];
-      if (type !== 'bytte' && mtb <= 0) { rules[1].ok = false; rules[1].s = 'Oppgi en økning i MTB større enn 0'; }
-      return { type, mtb, tech, rules, within };
+      if (type !== 'bytte' && mtb <= 0) { rules[2].ok = false; rules[2].s = 'Oppgi en økning i MTB større enn 0'; }
+      return { type, mtb, tech, rules, within, tight };
     }
 
     function render() {
@@ -604,28 +653,28 @@
       const ready = passed === active.length;
       submit.disabled = !ready || submitted;
       submit.textContent = submitted ? 'Søknaden er sendt' : ready ? 'Send søknad' : 'Rett opp før innsending';
-      const spor = st.type === 'bytte' ? ['A', '1–2 uker'] : ['B', '6–8 uker'];
-      if (!st.within) badge.innerHTML = '<div class="ds-alert" data-color="danger" data-size="sm"><p>Over handlingsrommet i resipientregnskapet. Prøv lavere MTB eller lukket anlegg.</p></div>';
-      else badge.innerHTML = `<div class="ds-alert" data-color="info" data-size="sm"><p><strong>Spor ${spor[0]}:</strong> forventet vedtak innen ${spor[1]}.</p></div>`;
+      const spor = st.type === 'bytte' ? ['A', '3–4 uker'] : ['B', '8–10 uker'];
+      if (!st.within) badge.innerHTML = '<div class="ds-alert" data-color="danger" data-size="sm"><p>Over kapasiteten i resipientregnskapet. Prøv en lavere økning.</p></div>';
+      else badge.innerHTML = `<div class="ds-alert" data-color="info" data-size="sm"><p><strong>Spor ${spor[0]}:</strong> forventet vedtak innen ${spor[1]}.${st.tight ? ' Marginen i fjorden er liten, så Statsforvalteren må vurdere om det trengs særskilt tillatelse.' : ''}</p></div>`;
       if (submitted) renderSteps(st);
     }
 
     function steps(st) {
       if (st.type === 'bytte') {
         return [
-          ['Sendt og validert', 'Dag 0', 'Alle krav oppfylt før innsending'],
-          ['Sakmappe åpnet, spor A', 'Dag 1', 'Resipientsjekk: tiltaket reduserer belastningen'],
-          ['Varsling til berørte og etatenes frist', 'Uke 1', 'Ligger hos: alle etater samtidig'],
-          ['Vedtak', 'Uke 1–2', 'Signert av navngitt saksbehandler'],
+          ['Sendt og validert', 'Dag 0', 'Maskinelle krav oppfylt før innsending'],
+          ['Sakmappe åpnet, spor A', 'Dag 1', 'Utslippet går ned for alle stoffer, arealbruken er uendret'],
+          ['Berørte varsles, etatene svarer', 'Uke 0–2', 'Ligger hos: alle etater samtidig, 10 virkedager'],
+          ['Vedtak', 'Uke 3–4', 'Signert av navngitt saksbehandler'],
         ];
       }
       return [
-        ['Sendt og validert', 'Dag 0', 'Alle krav oppfylt før innsending'],
-        ['Sakmappe åpnet, spor B', 'Dag 1', 'Resipientsjekk bestått, høringsvarsel sendt'],
-        ['Etatene vurderer parallelt', 'Dag 1–14', 'Ligger hos: kommunen og fire sektoretater'],
-        ['Offentlig ettersyn', 'Uke 1–4', 'Innspill kommer inn via app og web'],
-        ['Motstrid avklares', 'Uke 5', 'Ligger hos: fylkeskommunen'],
-        ['Vedtak', 'Uke 6', 'Signert av navngitt saksbehandler, publisert i eInnsyn'],
+        ['Sendt og validert', 'Dag 0', 'Maskinelle krav oppfylt før innsending'],
+        ['Sakmappe åpnet, spor B', 'Dag 1', 'Alle etater har saken, høringsvarsel er sendt'],
+        ['Offentlig ettersyn', 'Uke 0–4', 'Innspill kommer inn, etatene forbereder seg'],
+        ['Etatene konkluderer', 'Uke 4–6', 'Ligger hos: kommunen og fire etater, med innspillene foran seg'],
+        ['Motstrid avklares', 'Uke 6–7', 'Ligger hos: fylkeskommunen'],
+        ['Vedtak', 'Uke 8', 'Signert av navngitt saksbehandler, publisert i eInnsyn'],
       ];
     }
     function renderSteps(st) {
@@ -661,52 +710,59 @@
 
   /* ---------------- 4b. Sakmappe ---------------- */
   (function folder() {
+    // rolle: uttalelse kan utebli, vedtak kan ikke. miljo er Statsforvalterens vurdering etter § 34-2.
     const ETATER = [
-      { id: 'kommune', name: 'Kommunen', law: 'Plan- og bygningsloven · kystsoneplan',
+      { id: 'kommune', name: 'Kommunen', rolle: 'uttalelse', law: 'Plan- og bygningsloven · kystsoneplan',
         draft: 'Kommunen anbefaler innvilgelse. Lokaliteten ligger i område avsatt til akvakultur i vedtatt kystsoneplan, og utvidelsen er innenfor arealformålet.',
-        srcs: ['Kystsoneplan, arealformål A', 'Akvakulturloven § 15'] },
-      { id: 'fdir', name: 'Fiskeridirektoratet', law: 'Akvakulturloven § 16', flag: true,
+        srcs: ['Kystsoneplan, arealformål A'] },
+      { id: 'fdir', name: 'Fiskeridirektoratet', rolle: 'uttalelse', law: 'Akvakulturloven § 16 · arealinteresser', flag: true,
         draft: 'Ingen innvendinger til arealbruken slik den er søkt. Registrert gytefelt for torsk ligger sør for lokaliteten; fortøyninger må ikke legges i feltet.',
-        srcs: ['Akvakulturloven § 16', 'Kartdata: gytefelt'] },
-      { id: 'mt', name: 'Mattilsynet', law: 'Matloven · etableringsforskriften',
-        draft: 'Ingen innvendinger. Smittestatus og avstand til nabolokaliteter er vurdert, og lusenivået i området siste 12 måneder er tatt med.',
-        srcs: ['Etableringsforskriften', 'BarentsWatch: lus og sykdom'] },
-      { id: 'kv', name: 'Kystverket', law: 'Havne- og farvannsloven § 14', flag: true, objection: true,
-        draft: 'Innvending: nordre fortøyningsline krysser en biled. Fortøyningen bes flyttet 120 m sørover for å holde leia fri.',
-        srcs: ['Havne- og farvannsloven § 14', 'Kystverket: farledsdata'] },
-      { id: 'sf', name: 'Statsforvalteren', law: 'Forurensningsloven § 11', active: true,
-        draft: 'Utkast til utslippstillatelse: tiltaket ligger innenfor resipientregnskapet for Midtfjorden, med 88 % av handlingsrommet for nitrogen brukt etterpå. Vilkår om miljøovervåking etter NS 9410.',
-        srcs: ['Forurensningsloven § 11', 'Resipientregnskap: Midtfjorden', 'Naturmangfoldloven §§ 8–12'] },
+        srcs: ['Kartdata: gytefelt'] },
+      { id: 'mt', name: 'Mattilsynet', rolle: 'vedtak', law: 'Matloven · etableringsforskriften',
+        draft: 'Forslag: godkjennes. Smittestatus og avstand til nabolokaliteter er sammenstilt, og lusenivået siste 12 måneder er tatt med.',
+        srcs: ['Etablerings\u00ADforskriften', 'BarentsWatch: lus og sykdom'] },
+      { id: 'kv', name: 'Kystverket', rolle: 'vedtak', law: 'Havne- og farvannsloven § 14', flag: true, objection: true,
+        draft: 'Forslag: tillatelse på vilkår. Nordre fortøyningsline krysser en biled og må flyttes 120 m sørover for å holde leia fri.',
+        srcs: ['Kystverket: farledsdata'] },
+      { id: 'sf', name: 'Statsforvalteren', rolle: 'miljo', law: 'Forurensningsforskriften § 34-2 · naturmangfoldloven §§ 8–12',
+        draft: 'Til vurdering: Midtfjorden har god tilstand, og tiltaket holder seg innenfor kapasiteten, men marginen er liten (91 % for fosfor, 88 % for nitrogen). Holder standardkravene, eller tilsier marginen særskilt tillatelse?',
+        srcs: ['Resipientregnskap: Midtfjorden', 'Vannmiljø'] },
     ];
+    const ROLLE = { uttalelse: 'Gir uttalelse', vedtak: 'Fatter eget vedtak', miljo: 'Vurderer om særskilt tillatelse trengs' };
     const state = { day: 7, signed: { kommune: 4 }, editing: null };
     const cols = $('#cols');
 
+    const signedOn = (id) => (state.signed[id] && state.signed[id] <= state.day ? state.signed[id] : 0);
+
     function render() {
       const { day } = state;
+      const passed = day > 10;
       cols.innerHTML = ETATER.map((e) => {
-        const signed = state.signed[e.id];
-        const lapsed = day > 10 && !signed && !e.active;
+        const signed = signedOn(e.id);
+        const lapsed = passed && !signed && e.rolle === 'uttalelse';
+        const breach = passed && !signed && e.rolle !== 'uttalelse';
         let chip;
-        if (signed) chip = e.objection ? tag('Innvending sendt', 'warning') : tag('Uttalelse sendt', 'success');
-        else if (lapsed) chip = tag('Ingen innvendinger, frist passert');
-        else if (day > 10 && e.active) chip = tag('Krever aktivt vedtak', 'warning');
+        if (signed) chip = e.objection ? tag('Vilkår satt', 'warning') : tag(e.rolle === 'uttalelse' ? 'Uttalelse sendt' : 'Ferdig vurdert', 'success');
+        else if (lapsed) chip = tag('Går videre uten uttalelse');
+        else if (breach) chip = tag('Fristbrudd', 'danger');
         else chip = tag('Under vurdering', 'info');
         const shown = Math.min(day, 10);
-        const countLbl = day > 10 ? '<span>Fristen gikk ut</span><span>dag 10</span>' : `<span>Virkedag ${shown} av 10</span><span>${10 - shown} igjen</span>`;
-        const who = signed ? `${ICON.pen} Signert uttalelse` : `${ICON.spark} AI-utkast · ikke sendt`;
+        const countLbl = passed ? '<span>Fristen gikk ut</span><span>dag 10</span>' : `<span>Virkedag ${shown} av 10</span><span>${10 - shown} igjen</span>`;
+        const who = signed ? `${ICON.pen} Signert` : `${ICON.spark} AI-utkast · ikke sendt`;
         const editing = state.editing === e.id;
         let acts = '';
         if (!signed && !lapsed) {
-          acts = `<div class="acts"><button type="button" class="ds-button" data-variant="primary" data-size="sm" data-act="sign" data-id="${e.id}">Godkjenn og signer</button><button type="button" class="ds-button" data-variant="secondary" data-size="sm" data-act="edit" data-id="${e.id}">${editing ? 'Ferdig' : 'Rediger'}</button></div>`;
+          acts = `<div class="acts"><button type="button" class="ds-button" data-variant="primary" data-size="sm" data-act="sign" data-id="${e.id}">${e.rolle === 'miljo' ? 'Avgjør og signer' : 'Godkjenn og signer'}</button><button type="button" class="ds-button" data-variant="secondary" data-size="sm" data-act="edit" data-id="${e.id}">${editing ? 'Ferdig' : 'Rediger'}</button></div>`;
         }
         const foot = signed
           ? `<span class="signed">${ICON.check} Signert av saksbehandler, dag ${signed}</span>`
-          : lapsed ? '<span class="small">Utkastet ble ikke sendt. Uttalelsen regnes som ingen innvendinger.</span>' : '';
-        return `<div class="col${e.flag && !lapsed ? ' flag' : ''}">
-          <div><h4>${esc(e.name)}</h4><div class="law">${esc(e.law)}</div></div>
-          <div class="count${day > 10 ? ' over' : ''}"><div class="lbl">${countLbl}</div><div class="bar"><i style="width:${shown * 10}%"></i></div></div>
+          : lapsed ? '<span class="small">Utkastet ble ikke sendt. Fylkeskommunen avgjør på det som ligger i mappen.</span>'
+            : breach ? '<span class="small">Vedtaket må fortsatt fattes. Bruddet publiseres, gebyret reduseres, og saken tilbys et embete med ledig kapasitet.</span>' : '';
+        return `<div class="col${(e.flag && !lapsed && !signed) || breach ? ' flag' : ''}">
+          <div><h4>${esc(e.name)}</h4><div class="rolle">${ROLLE[e.rolle]}</div><div class="law">${esc(e.law)}</div></div>
+          <div class="count${passed ? ' over' : ''}"><div class="lbl">${countLbl}</div><div class="bar"><i style="width:${shown * 10}%"></i></div></div>
           <div>${chip}</div>
-          <div class="draft${lapsed ? ' lapsed' : ''}"><div class="who">${who}</div><div class="txt" data-id="${e.id}" ${editing ? 'contenteditable="true"' : ''}>${esc(e.draft)}</div>
+          <div class="draft${lapsed ? ' lapsed' : ''}"><div class="who">${who}</div><div class="txt" data-id="${e.id}" ${editing ? `contenteditable="true" role="textbox" aria-multiline="true" aria-label="Utkast fra ${esc(e.name)}"` : ''}>${esc(e.draft)}</div>
             <div class="srcs">${e.srcs.map((s) => tag(s, 'neutral', true)).join('')}</div></div>
           ${acts}${foot}
         </div>`;
@@ -715,12 +771,13 @@
         const t = $(`.txt[data-id="${state.editing}"]`, cols);
         if (t) t.focus();
       }
-      const kvLive = state.signed.kv || day <= 10;
-      $('#conflict').hidden = !kvLive;
-      const open = ETATER.filter((e) => !state.signed[e.id]).length;
-      $('#folder-note').textContent = day <= 10
-        ? `${open} av 5 etater har ikke sendt uttalelse. Fristen er 10 virkedager, og alle ser den samme nedtellingen.`
-        : 'Etater som ikke meldte innvendinger innen fristen, regnes å ikke ha innvendinger. Statsforvalterens utslippstillatelse krever alltid et aktivt vedtak og kan ikke passere på frist.';
+      const open = ETATER.filter((e) => !signedOn(e.id));
+      const missing = open.filter((e) => e.rolle !== 'uttalelse').length;
+      $('#folder-note').textContent = !passed
+        ? `${open.length} av 5 er ikke ferdige. Fristen er 10 virkedager etter at høringen er avsluttet, og alle ser den samme nedtellingen.`
+        : missing
+          ? `Saken kan ikke avgjøres ennå: ${missing} ${missing === 1 ? 'vurdering' : 'vurderinger'} som loven krever, mangler. En uttalelse kan utebli, men et vedtak om fiskehelse, ferdsel eller miljø kan ikke passere på frist.`
+          : 'Alle vurderinger som loven krever, er på plass. Fylkeskommunen kan fatte vedtak.';
     }
     cols.addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-act]');
@@ -729,7 +786,7 @@
       const e = ETATER.find((x) => x.id === id);
       const t = $(`.txt[data-id="${id}"]`, cols);
       if (t && state.editing === id) e.draft = t.textContent.trim() || e.draft;
-      if (b.dataset.act === 'sign') { state.signed[id] = Math.min(state.day, 10); state.editing = null; }
+      if (b.dataset.act === 'sign') { state.signed[id] = state.day; state.editing = null; }
       else state.editing = state.editing === id ? null : id;
       render();
     });
@@ -802,9 +859,13 @@
     sel.innerHTML = BODIES.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
     sel.value = 'midt';
 
+    const queueBox = $('#r-queue');
     function render() {
       const body = BODIES.find((b) => b.id === sel.value);
       const a = act.value, m = +mtb.value, r = +rens.value;
+      $('#r-queue-f').hidden = !body.queue;
+      $('#r-queue-l').textContent = `Ta med søknadene som allerede ligger i køen (${fmt(body.queue)} t)`;
+      const q = queueBox.checked && body.queue > 0;
       $('#r-mtb-f').hidden = a === 'swap' || a === 'none';
       $('#r-rens-f').hidden = !(a === 'closed' || a === 'swap');
       $('#r-mtb-o').textContent = `${fmt(m)} t`;
@@ -813,59 +874,68 @@
       $('#wb-type').textContent = body.type + (a === 'swap' ? ` · eksisterende anlegg ${fmt(body.site)} t MTB` : '');
 
       for (const b of BODIES) {
-        const res = applyAction(b, b.id === body.id ? a : 'none', m, r);
+        const own = b.id === body.id;
+        const res = applyAction(b, own ? a : 'none', m, r, own && q);
         const poly = $(`.wb[data-id="${b.id}"]`, svg);
         poly.style.fill = fillFor(res.max);
-        poly.classList.toggle('sel', b.id === body.id);
+        poly.classList.toggle('sel', own);
+        poly.setAttribute('aria-label', `${b.name}, ${fmt(res.max)} prosent av kapasiteten brukt`);
+        poly.setAttribute('aria-pressed', String(own));
         $(`[data-pct="${b.id}"]`, svg).textContent = `${fmt(res.max)} %`;
       }
 
-      const res = applyAction(body, a, m, r);
+      const res = applyAction(body, a, m, r, q);
       const S = 130;
+      const w = (v) => Math.min(Math.max(v, 0), S) / S * 100;
       $('#loads').innerHTML = STOFF.map((s) => {
         const x = res[s.k];
-        const lo = Math.min(x.basePct, x.pct), hi = Math.max(x.basePct, x.pct);
-        const w = (v) => Math.min(v, S) / S * 100;
-        let bars = `<i class="base" style="width:${w(lo)}%"></i>`;
-        if (x.add > 0.0001) bars += `<i class="add" style="left:${w(lo)}%;width:${w(hi) - w(lo)}%"></i>`;
-        if (x.add < -0.0001) bars += `<i class="cut" style="left:${w(lo)}%;width:${w(hi) - w(lo)}%"></i>`;
-        const tipHtml = `<b>${s.name}</b><br>Kapasitet: ${fmt(body.cap[s.k])} t/år<br>I dag: ${nf1.format(body.load[s.k])} t/år<br>Etter tiltaket: ${nf1.format(x.after)} t/år (${x.add >= 0 ? '+' : '−'}${nf1.format(Math.abs(x.add))})`;
+        const cut = Math.max(0, x.beforePct - x.pct);
+        const base = x.basePct - cut, queued = base + (x.beforePct - x.basePct);
+        const part = (cls, from, to) => (to - from > 0.01 ? `<i class="${cls}" style="left:${w(from)}%;width:${w(to) - w(from)}%"></i>` : '');
+        const bars = part('base', 0, base) + part('queue', base, queued) + part('cut', x.pct, x.beforePct) + part('add', x.beforePct, x.pct);
+        const tipHtml = `<b>${s.name}</b><br>Kapasitet: ${fmt(body.cap[s.k])} t/år<br>I dag: ${nf1.format(body.load[s.k])} t/år${q ? `<br>Køen: +${nf1.format(x.queue)} t/år` : ''}<br>Etter tiltaket: ${nf1.format(x.after)} t/år (${x.add >= 0 ? '+' : '−'}${nf1.format(Math.abs(x.add))})<br><span class="muted">${fmt(s.part * 100)} % av utslippet er partikler som kan samles opp</span>`;
         return `<div class="load"><div class="top"><b>${s.name}</b><span class="num">${nf1.format(x.after)} / ${fmt(body.cap[s.k])} t/år · ${fmt(x.pct)} %</span></div>
-          <div class="bar" tabindex="0" data-tip="${esc(tipHtml)}" aria-label="${s.name}: ${fmt(x.pct)} prosent av kapasiteten">${bars}<span class="cap" style="left:${100 / S * 100}%"></span></div></div>`;
+          <div class="bar" tabindex="0" role="img" data-tip="${esc(tipHtml)}" aria-label="${s.name}: ${fmt(x.pct)} prosent av kapasiteten">${bars}<span class="cap" style="left:${100 / S * 100}%"></span></div></div>`;
       }).join('');
+      const o2 = body.o2 < O2_MIN ? 'bad' : body.o2 < O2_WATCH ? 'watch' : 'fine';
+      $('#o2').className = `o2 ${o2}`;
+      $('#o2').innerHTML = `<b>Oksygen i bunnvannet</b><span class="num">${nf1.format(body.o2)} ml/l, ${body.trend} · grense for god tilstand ${nf1.format(O2_MIN)}</span>`;
 
       const v = $('#verdict');
+      const set = (color, title, ...lines) => {
+        v.dataset.color = color;
+        v.innerHTML = `<b>${title}</b>${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}`;
+      };
       const over = STOFF.filter((s) => res[s.k].after > body.cap[s.k] + 1e-9);
       if (a === 'none') {
-        v.dataset.color = 'info';
-        v.innerHTML = `<b>Gjenværende handlingsrom</b><span>${STOFF.map((s) => `${s.name}: ${nf1.format(Math.max(0, body.cap[s.k] - body.load[s.k]))} t/år`).join(' · ')}</span><span class="small">Søkeren ser dette før søknaden skrives.</span>`;
+        set('info', 'Ledig kapasitet', STOFF.map((s) => `${s.name}: ${nf1.format(Math.max(0, body.cap[s.k] - res[s.k].after))} t/år`).join(' · '), 'Søkeren ser dette før søknaden skrives.');
       } else if (a === 'swap') {
-        if (r === 0) {
-          v.dataset.color = 'info';
-          v.innerHTML = '<b>Ingen endring</b><span>Uten målt rensing endrer ikke byttet belastningen.</span>';
-        } else {
-          v.dataset.color = 'success';
-          v.innerHTML = `<b>Reduserer belastningen · spor A, 1–2 uker</b><span>Nitrogen ned ${nf1.format(-res.N.add)} t/år. Bytte fra åpen til lukket uten økt MTB går rett i rask vei.</span><span class="small">I dag finnes ingen standard vei for dette. Watermoon-saken tok 3,3 år.</span>`;
-        }
+        if (r === 0) set('info', 'Ingen endring', 'Uten oppsamling av slam endrer ikke byttet belastningen.');
+        else set('success', 'Belastningen går ned · kan gå i spor A, 3–4 uker', `Organisk stoff ned ${fmt(-res.O.add)} t/år, fosfor ned ${nf1.format(-res.P.add)}, nitrogen bare ${nf1.format(-res.N.add)}. Det meste av nitrogenet er løst i vannet og går ut uansett.`, 'Forutsetter dokumentert oppsamling og at utslippspunktet er vurdert.');
       } else if (m === 0) {
-        v.dataset.color = 'info';
-        v.innerHTML = '<b>Velg en økning i MTB</b><span>Flytt glidebryteren for å se hva søknaden gjør med regnskapet.</span>';
-      } else if (!over.length) {
-        v.dataset.color = 'success';
-        v.innerHTML = `<b>Innenfor handlingsrommet · spor B, 6–8 uker</b><span>Etter tiltaket er ${fmt(res.max)} % av kapasiteten brukt for stoffet med minst margin. Svaret er klart dag 1, uten å vente på nye utredninger.</span>`;
-      } else {
-        const factor = a === 'closed' ? 1 - r / 100 : 1;
-        const maxSame = factor > 0 ? maxMtb(body, factor) : Infinity;
-        const altR = a === 'open' ? 60 : Math.min(90, r + 20);
-        const maxAlt = maxMtb(body, 1 - altR / 100);
-        let hint;
-        if (maxSame <= 0 && maxAlt <= 0) hint = 'Ingen økning er mulig i denne vannforekomsten. Bytte fra åpen til lukket teknologi går derimot i spor A.';
-        else {
-          hint = `Største økning innenfor: ${fmt(maxSame)} t med ${a === 'open' ? 'åpen merd' : `${r} % rensegrad`}.`;
-          if (maxAlt > maxSame) hint += ` Med lukket anlegg og ${altR} % rensegrad: ${fmt(maxAlt)} t.`;
+        set('info', 'Velg en økning i MTB', 'Flytt glidebryteren for å se hva søknaden gjør med regnskapet.');
+      } else if (body.o2 < O2_MIN) {
+        set('danger', 'Tilstanden er allerede dårligere enn god', 'Vannforskriften stenger som hovedregel for tiltak som gjør tilstanden dårligere. Økning er ikke aktuelt her, uansett teknologi.', 'Et bytte fra åpen til lukket kan derimot bedre situasjonen.');
+      } else if (over.length) {
+        const names = new Intl.ListFormat('nb').format(over.map((s) => s.name.toLowerCase()));
+        const alone = applyAction(body, a, m, r, false);
+        const queueIsWhy = q && STOFF.every((s) => alone[s.k].after <= body.cap[s.k] + 1e-9);
+        if (queueIsWhy) {
+          set('danger', 'Alene får søknaden plass. Sammen med køen gjør den ikke det.', `Kapasiteten for ${names} rekker ikke til alle. Regnskapet viser konflikten, men sier ikke hvem som skal få plassen. Det må politikken svare på.`);
+        } else {
+          const closed = a === 'closed';
+          const same = maxMtb(body, closed, r, q);
+          const altR = closed ? Math.min(90, r + 20) : 60;
+          const alt = maxMtb(body, true, altR, q);
+          let hint = same > 0 ? `Største økning som får plass: ${fmt(same)} t med ${closed ? `${r} % av slammet samlet opp` : 'åpen merd'}.` : '';
+          if (alt > same) hint += ` Med lukket anlegg og ${altR} % oppsamling: ${fmt(alt)} t.`;
+          if (!hint) hint = 'Ingen økning får plass, heller ikke med lukket anlegg.';
+          set('danger', `Over kapasiteten for ${names}`, hint);
         }
-        v.dataset.color = 'danger';
-        v.innerHTML = `<b>Over kapasitet for ${over.map((s) => s.name.toLowerCase()).join(' og ')}</b><span>Søknaden kan ikke innvilges slik den er.</span><span>${hint}</span>`;
+      } else if (res.max > MARGIN || body.o2 < O2_WATCH) {
+        set('warning', 'Får plass, men marginen er liten · spor B med særskilt vurdering', body.o2 < O2_WATCH ? 'Oksygenet i bunnvannet er nær grensen og faller. Tallene alene er ikke nok.' : `${fmt(res.max)} % av kapasiteten er brukt for stoffet med minst margin.`, a === 'closed' ? 'Lukkede anlegg med vanninntak og avløp trenger uansett egen tillatelse i dag.' : 'Statsforvalteren avgjør om det trengs særskilt tillatelse etter forurensningsforskriften §\u00A034\u20112.');
+      } else {
+        set('success', 'Får plass med god margin · spor B, 8–10 uker', `${fmt(res.max)} % av kapasiteten er brukt for stoffet med minst margin.${a === 'open' ? ' Standardkravene i forskriften dekker normalt saken.' : ' Lukkede anlegg trenger likevel egen tillatelse i dag.'}`);
       }
     }
     svg.addEventListener('click', (e) => {
@@ -876,7 +946,7 @@
       const p = e.target.closest('.wb');
       if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sel.value = p.dataset.id; render(); }
     });
-    [sel, act, mtb, rens].forEach((el) => el.addEventListener('input', render));
+    [sel, act, mtb, rens, queueBox].forEach((el) => el.addEventListener('input', render));
     render();
   })();
 
@@ -963,24 +1033,91 @@
   (function ai() {
     const ROWS = [
       ['Sjekke preskriptive krav som regler i kode', 'Moden', 4, 'Etter mønster fra DiBKs Fellestjenester plan og bygg'],
-      ['Spredning, lus og eutrofiering', 'I drift', 4, 'HIs modeller brukes allerede i trafikklyssystemet og i fjordvurderinger'],
-      ['Gruppere høringsinnspill', 'Bevist i stor skala', 4, 'Britiske i.AI Consult er et kjent eksempel'],
+      ['Modellere spredning, lus og næringssalter', 'I drift', 4, 'Havmodeller, ikke språkmodeller. HIs modeller brukes i trafikklyssystemet og i fjordvurderinger'],
+      ['Gruppere høringsinnspill', 'Prøvd i stor skala', 3, 'Britiske i.AI Consult sorterte over 50 000 svar på to timer, med 22 timers faglig kontroll. Tallene er utviklerens egne, og på engelsk'],
       ['Lese søknadsdokumenter og tegninger', 'Moden for tekst, delvis for tegninger', 3, 'Strukturert innsending gjør mye av dette unødvendig'],
-      ['Utkast til uttalelser og vedtak med kildehenvisning', 'Brukbar med kontroll', 2, 'Søk i Lovdata og vedtaksarkiv, obligatoriske henvisninger, menneskelig redigering'],
+      ['Utkast til uttalelser og vedtak med kildehenvisning', 'Må prøves ut', 2, 'Krever søk i lov og vedtaksarkiv, faste henvisninger og menneskelig redigering. Nytten er ikke målt på akvakultursaker'],
       ['Skjønnsvurderinger', 'Ikke egnet', 0, '«Miljømessig forsvarlig», naturmangfoldloven §§ 8–12. Gjøres av mennesker.'],
     ];
     $('#ai-list').innerHTML = ROWS.map(([t, lvl, n, note]) => `<tr><td>${esc(t)}</td><td>${n ? `<span class="meter" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>${esc(lvl)}` : tag(lvl, 'danger')}</td><td>${esc(note)}</td></tr>`).join('');
+  })();
+
+  /* ---------------- 5a. Hvor tidsgevinsten kommer fra ---------------- */
+  (function gains() {
+    // Kritisk linje for spor B i uker. Samme tall som «I dag» i tidslinjen: 2 + 12 + 29 + 4 = 47.
+    const MAX = 48;
+    const FRAME = 22;
+    const MEASURES = [
+      { id: 'cap', t: 'Etatene holder fristen de har i dag', s: 'Fire uker i stedet for 19 og 29. Krever folk, kompetanse og kunnskap som er klar på forhånd.', k: 'Kapasitet og kunnskap' },
+      { id: 'par', t: 'Etatenes frist løper fra høringen er ferdig', s: 'I dag løper den fra kommunens uttalelse er mottatt, som kan komme åtte uker senere.', k: 'Forskrift' },
+      { id: 'kom', t: 'Kommunen uttaler seg innen to uker etter høringen', s: 'I dag har kommunen tolv uker til høring og uttalelse samlet. Politiske møteplaner må tilpasses.', k: 'Forskrift' },
+      { id: 'dig', t: 'Utsending på dag 1 og vedtak på to uker', s: 'I dag har fylkeskommunen to uker til å sende ut og fire til å fatte vedtak.', k: 'Plattform' },
+      { id: 'ti', t: 'Etatene svarer på 10 virkedager', s: 'Siste steg, ikke første. Realistisk bare når fire uker holdes og etatene har forberedt seg under høringen.', k: 'Kapasitet og kunnskap' },
+    ];
+    function plan(on) {
+      const intake = on.has('dig') ? 0 : 2;
+      const hearing = intake + 4;
+      const kom = on.has('kom') ? hearing + 2 : intake + 12;
+      const start = on.has('par') ? hearing : kom;
+      const mt = start + (on.has('ti') ? 2 : on.has('cap') ? 4 : 19);
+      const sf = start + (on.has('ti') ? 2 : on.has('cap') ? 4 : 29);
+      const ready = Math.max(kom, mt, sf);
+      return { intake, hearing, kom, start, mt, sf, ready, end: ready + (on.has('dig') ? 2 : 4) };
+    }
+    const TODAY_END = plan(new Set()).end;
+    const on = new Set(['cap']);
+    const box = $('#gain-list');
+    const pct = (x) => (x / MAX) * 100;
+
+    box.innerHTML = MEASURES.map((m) => {
+      const alone = TODAY_END - plan(new Set(m.id === 'ti' ? ['cap', 'ti'] : [m.id])).end;
+      return `<div class="gain ds-field"><input class="ds-input" type="checkbox" id="g-${m.id}" data-id="${m.id}"><label class="ds-label" data-weight="regular" for="g-${m.id}"><b>${esc(m.t)}</b><span>${esc(m.s)}</span></label><span class="gain-meta">${tag(m.k, 'neutral', true)}<span class="num">alene: −${alone} uker</span></span></div>`;
+    }).join('');
+
+    function render() {
+      $$('input', box).forEach((i) => { i.checked = on.has(i.dataset.id); });
+      const p = plan(on);
+      const bar = (s, e, cls, txt = '') => (e > s ? `<div class="g-bar ${cls}" style="left:${pct(s)}%;width:${pct(e - s)}%">${(e - s) / MAX > 0.12 ? txt : ''}</div>` : '');
+      const late = (s, e) => (e - s > 4 ? bar(s, s + 4, 'neutral') + bar(s + 4, e, 'late', `${e - s} uker`) : bar(s, e, 'ok'));
+      const row = (name, inner) => `<div class="g-row"><div class="g-label">${name}</div><div class="g-track">${inner}</div></div>`;
+      $('#gain-chart').innerHTML =
+        row('Høring', bar(p.intake, p.hearing, 'neutral', '4 uker'))
+        + row('Kommunen', bar(p.hearing, p.kom, on.has('kom') ? 'ok' : 'neutral', 'uttalelse'))
+        + row('Mattilsynet', late(p.start, p.mt))
+        + row('Stats\u00ADforvalteren', late(p.start, p.sf))
+        + row('Fylkes\u00ADkommunen', bar(0, p.intake, 'neutral') + bar(p.ready, p.end, on.has('dig') ? 'ok' : 'neutral'))
+        + `<div class="g-mark dash overlay" style="top:1.1rem;bottom:0;left:calc(var(--lw) + (100% - var(--lw)) * ${FRAME / MAX})"></div><div class="g-anno" style="left:calc(var(--lw) + (100% - var(--lw)) * ${FRAME / MAX})">Dagens ramme: 22 uker</div>`;
+      $('#gain-weeks').textContent = `${p.end} uker`;
+      const saved = TODAY_END - p.end;
+      $('#gain-saved').textContent = saved ? `${saved} uker kortere enn i dag` : 'Slik er det i dag, med snittider';
+      let note;
+      if (!on.size) note = 'Etatenes tid står for det meste. Slå på ett tiltak om gangen for å se hva det gir.';
+      else if (on.size === MEASURES.length) note = 'Dette er målet for spor B. Det krever alle fem tiltakene samtidig.';
+      else if (!on.has('cap')) note = `Etatenes tid er urørt, og saken bruker fortsatt mer enn rammen på 22 uker.`;
+      else if (on.size === 1) note = 'Ingen ny lov og ingen ny plattform, bare fristene som allerede gjelder. Dette er det viktigste enkelttiltaket.';
+      else note = 'Etatene holder fristen, og saken er innenfor dagens ramme.';
+      $('#gain-note').textContent = note;
+    }
+    box.addEventListener('change', (e) => {
+      const id = e.target.dataset.id;
+      if (e.target.checked) { on.add(id); if (id === 'ti') on.add('cap'); }
+      else { on.delete(id); if (id === 'cap') on.delete('ti'); }
+      render();
+    });
+    render();
   })();
 
   /* ---------------- 5. Veien dit ---------------- */
   (function road() {
     const MAX = 5;
     const ROWS = [
-      ['Åpne tall for saksbehandlingstid', 'Fylkeskommunene rapporterer allerede', 0.75, 1, 'under 1 år', true],
-      ['Resipientregnskap for prioriterte fjorder', 'Data og modeller finnes; jobben er å drifte dem', 1, 2, '1–2 år', true],
-      ['Fellestjenester akvakultur, første versjon', 'Bygger på Akvakulturportalen og DiBKs erfaring', 2, 3, '2–3 år'],
-      ['Lovendringer', 'Utredning og stortingsbehandling etter havbruksforliket i 2025', 2, 4, '2–4 år'],
-      ['Full drift i alle fylker', 'Erfaring: nederlandske Omgevingswet, lang overgang', 4, 5, '4–5 år'],
+      ['Åpne tall per etat og embete', 'Fylkeskommunene samler dem allerede gjennom FAKS', 0.5, 1, 'under 1 år', true],
+      ['Pilot i ett fylke', 'Ny arbeidsform innenfor dagens regler', 1, 1.5, '12–18 måneder', true],
+      ['Resipientregnskap for prioriterte fjorder', 'Data og modeller finnes; grensene for hva som er akseptabelt, må avklares', 1, 2, '1–2 år', true],
+      ['Forskriftsendringer', 'Når etatenes frist løper, gebyr ved fristbrudd, rask vei', 1, 2, '1–2 år'],
+      ['Felles søknadstjeneste, første versjon', 'Bygger på Akvakulturportalen og DiBKs erfaring', 2, 3, '2–3 år'],
+      ['Lovendringer', 'Delegering av myndighet og én sakseier', 2, 4, '2–4 år'],
+      ['Drift i alle fylker', 'Nederlands felles miljø- og planlov ble vedtatt i 2016 og trådte i kraft i 2024', 4, 5, '4–5 år, trolig mer'],
     ];
     const pct = (y) => (y / MAX) * 100;
     $('#road').innerHTML = ROWS.map(([n, sub, lo, hi, lbl, noLaw]) => {
@@ -989,7 +1126,7 @@
         ? `<em style="right:${100 - pct(lo)}%;margin-right:.3rem;padding:0 .4rem;background:var(--surface);border-radius:3px;top:.2rem;line-height:1.2rem">${lbl}</em>`
         : `<em style="left:${pct(hi)}%">${lbl}</em>`;
       return `<div class="road-row">
-        <div class="nm">${esc(n)}${noLaw ? ' ' + tag('Uten lovendring', 'success') : ''}<small>${esc(sub)}</small></div>
+        <div class="nm">${esc(n)}${noLaw ? ' ' + tag('Kan starte nå', 'success') : ''}<small>${esc(sub)}</small></div>
         <div class="road-track"><i class="solid" style="width:${pct(lo)}%"></i>${hi > lo ? `<i class="maybe" style="left:${pct(lo)}%;width:${pct(hi - lo)}%"></i>` : ''}${em}</div>
       </div>`;
     }).join('') + `<div class="road-axis" aria-hidden="true"><span></span><div class="ticks">${[0, 1, 2, 3, 4, 5].map((y) => `<span style="left:${pct(y)}%">${y ? y + ' år' : 'Start'}</span>`).join('')}</div></div>`;

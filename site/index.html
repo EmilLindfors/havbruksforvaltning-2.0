@@ -4,15 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Havbruksforvaltning 2.0</title>
-<meta name="description" content="Hvordan norsk havbruksforvaltning fungerer i dag, hvordan et raskere og bedre system kan fungere, og hva som skal til for å komme dit.">
+<meta name="description" content="Hvor tiden blir av i norsk havbruksforvaltning, hva som kan gjøres med den, og hva vi ikke vet ennå. Et utkast til forslag.">
 <meta property="og:title" content="Havbruksforvaltning 2.0">
-<meta property="og:description" content="Loven regner i måneder. Sakene tar år. En interaktiv gjennomgang av dagens system og et bedre alternativ.">
+<meta property="og:description" content="Rammen er 22 uker. En ny lokalitet tok 79 i snitt i 2023. En interaktiv gjennomgang av hvor tiden blir av og hva som kan gjøres.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230062ba'/%3E%3Cpath d='M6 13c3.3-3 6.7-3 10 0s6.7 3 10 0M6 20c3.3-3 6.7-3 10 0s6.7 3 10 0' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400&display=swap">
 <link rel="stylesheet" href="vendor/designsystemet/theme.css">
 <link rel="stylesheet" href="vendor/designsystemet/designsystemet.css">
 <link rel="stylesheet" href="styles.css">
@@ -28,9 +25,11 @@
     <nav class="chapters" aria-label="Kapitler">
       <a href="#problemet">Problemet</a>
       <a href="#sakene">Sakene</a>
-      <a href="#kostnaden">Kostnaden</a>
+      <a href="#kostnaden">Årsaker</a>
       <a href="#system">Nytt system</a>
       <a href="#veien">Veien dit</a>
+      <a href="#innvendinger">Innvendinger</a>
+      <a href="#forslaget">Forslaget</a>
       <a href="#kilder">Kilder</a>
     </nav>
     <button class="ds-button theme-toggle" data-variant="tertiary" data-icon="true" data-size="sm" id="theme-toggle" type="button" aria-label="Bytt mellom lyst og mørkt tema">
@@ -46,9 +45,9 @@
 <section class="hero" id="start" data-slide>
   <div class="wrap">
     <div>
-      <p class="eyebrow">Havbruksforvaltning 2.0 · Oktober 2026</p>
-      <h1>Loven regner i måneder. <em>Sakene tar år.</em></h1>
-      <p class="lede">Norsk havbruksforvaltning bruker år på saker der loven forutsetter måneder, og mye av tiden går tapt uten at det gir bedre beslutninger. Her ser du hvordan systemet virker i dag, hvordan et bedre system kan virke, og hva som skal til for å komme dit.</p>
+      <p class="eyebrow">Havbruksforvaltning 2.0 · Utkast, desember 2026</p>
+      <h1>Rammen er 22 uker. <em>En ny lokalitet tok 79.</em></h1>
+      <p class="lede">Halvparten av lokalitetssakene i norsk havbruk er ferdige på et halvt år. Resten kan ta ett, tre eller fem, og ingen kan si på forhånd hvor lenge. Her ser du hvor tiden blir av, hva som kan gjøres med den, og hva vi ikke vet ennå.</p>
       <div class="hero-actions">
         <a class="ds-button" data-variant="primary" href="#problemet">Start gjennomgangen
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a>
@@ -59,15 +58,15 @@
       <h2>Behandlingstid i dag og mål</h2>
       <div class="table-scroll">
         <table class="ds-table" data-size="sm">
-          <thead><tr><th>Spor</th><th>Sakstype</th><th>I dag</th><th>Mål</th></tr></thead>
+          <thead><tr><th>Spor</th><th>Sakstype</th><th>I dag, snitt</th><th>Mål</th></tr></thead>
           <tbody>
-            <tr><td class="spor">A</td><td>Fornyelse eller endring uten økt belastning</td><td class="t-today">Måneder til år</td><td class="t-new">1–2 uker</td></tr>
-            <tr><td class="spor">B</td><td>Ny lokalitet eller utvidelse uten konsekvens&shy;utredning</td><td class="t-today">1–3 år</td><td class="t-new">6–8 uker</td></tr>
-            <tr><td class="spor">C</td><td>Sak med konsekvens&shy;utredning</td><td class="t-today">3–4 år</td><td class="t-new">4–6 måneder</td></tr>
+            <tr><td class="spor">A</td><td>Endring uten økt belastning</td><td class="t-today">27 uker</td><td class="t-new">3–4 uker</td></tr>
+            <tr><td class="spor">B</td><td>Ny lokalitet eller utvidelse uten konsekvens&shy;utredning</td><td class="t-today">79 uker</td><td class="t-new">8–10 uker</td></tr>
+            <tr><td class="spor">C</td><td>Sak med konsekvens&shy;utredning</td><td class="t-today">3–4 år, gamle tall</td><td class="t-new">4–6 måneder</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="small">Kravene senkes ikke. Tiden brukes på vurderingene i stedet for på venting.</p>
+      <p class="small">I dag er snitt for vedtak i 2023, også klagesaker og dispensasjoner. Målene gjelder planavklarte saker med komplett søknad, så kolonnene er ikke helt sammenlignbare. Spor C bygger på fire saker fra 2006–2011. Miljøkravene er de samme.</p>
     </div>
   </div>
 </section>
@@ -77,20 +76,20 @@
   <div class="wrap">
     <div class="chapter-head">
       <p class="eyebrow"><b>Kapittel 1</b> · Problemet</p>
-      <h2>Fristene finnes. De holdes ikke.</h2>
-      <p class="lede">Tidsfristforskriften gir sektormyndighetene fire uker til å uttale seg, og en ordinær lokalitetssak skal ta i underkant av 30 uker. Forskriften slår samtidig fast at oversittede frister ikke påvirker gyldigheten og ikke gir rett til erstatning.</p>
+      <h2>Fristen finnes. I de tunge sakene holdes den ikke.</h2>
+      <p class="lede">Etter tidsfristforskriften skal en lokalitetssak ta høyst 22 uker: to til utsending, tolv til høring og kommunens uttalelse, fire til etatene og fire til vedtak. Halvparten av sakene ligger nær dette. Problemet er resten. Enkelte har tatt mer enn 200 uker.</p>
     </div>
 
     <div class="panel" id="nokkeltall">
       <div class="panel-head">
         <h3>Frist mot faktisk tid</h3>
-        <span class="ds-tag" data-size="sm" data-color="info">Reelle tall · 2024</span>
+        <span class="ds-tag" data-size="sm" data-color="info">Reelle tall · 2023 og 2024</span>
       </div>
       <div class="dl-legend" aria-hidden="true">
         <span><i class="f"></i>Frist</span>
         <span><i style="background:var(--ink-3)"></i>Innenfor fristen</span>
         <span><i style="background:var(--today)"></i>Over fristen</span>
-        <span><i style="background:repeating-linear-gradient(135deg,var(--today) 0 3px,transparent 3px 7px);border:1px solid var(--today)"></i>Spenn</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--today) 0 3px,transparent 3px 7px);border:1px solid var(--today)"></i>Fristen gjelder ikke direkte</span>
       </div>
       <div class="dl" id="deadline-chart"></div>
       <details class="ds-details">
@@ -99,35 +98,38 @@
           <table class="ds-table" data-size="sm">
             <thead><tr><th>Mål</th><th>Frist</th><th>Faktisk</th><th>Kilde</th></tr></thead>
             <tbody>
-              <tr><td>Mattilsynets uttalelse, standard saksgang</td><td class="num">4 uker</td><td class="num">19 uker i snitt (2024)</td><td>KS, tall fra NTNU Samfunnsforskning</td></tr>
-              <tr><td>Mattilsynets uttalelse, spesielle omstendigheter</td><td class="num">4 uker</td><td class="num">41 uker i snitt (2024)</td><td>KS</td></tr>
-              <tr><td>Statsforvalternes uttalelse, standard saksgang</td><td class="num">4 uker</td><td class="num">29 uker i snitt (2024)</td><td>KS, tall fra fylkeskommunenes rapportering (FAKS)</td></tr>
-              <tr><td>Statsforvalternes uttalelse, spesielle omstendigheter</td><td class="num">4 uker</td><td class="num">57 uker i snitt (2024)</td><td>KS</td></tr>
-              <tr><td>Klagebehandling i Mattilsynet, Møre og Romsdal</td><td class="num">–</td><td class="num">Opptil 2 år</td><td>KS</td></tr>
-              <tr><td>Lokalitetssøknader i Nordland</td><td class="num">ca. 30 uker</td><td class="num">100–150 uker</td><td>SinkabergHansen, 2024</td></tr>
-              <tr><td>Konsekvensutredninger for store lokaliteter, 2006–2011</td><td class="num">–</td><td class="num">4 gjennomført, 3–4 år hver</td><td>Nofima (2011)</td></tr>
+              <tr><td>Alle lokalitetssaker, median</td><td class="num">22 uker</td><td class="num">24 uker (2023)</td><td>NTNU Samfunnsforskning, tabell 2</td></tr>
+              <tr><td>Alle lokalitetssaker, snitt</td><td class="num">22 uker</td><td class="num">37 uker (2023)</td><td>NTNU Samfunnsforskning, tabell 2</td></tr>
+              <tr><td>Endring av lokalitet, snitt</td><td class="num">22 uker</td><td class="num">27 uker (2023)</td><td>NTNU Samfunnsforskning</td></tr>
+              <tr><td>Ny lokalitet, snitt</td><td class="num">22 uker</td><td class="num">79 uker (2023), 50 året før</td><td>NTNU Samfunnsforskning</td></tr>
+              <tr><td>Nordland, alle saker</td><td class="num">22 uker</td><td class="num">46 uker i snitt, median 34 (2023)</td><td>NTNU Samfunnsforskning, vedlegg 7</td></tr>
+              <tr><td>Mattilsynet, standard saksgang</td><td class="num">4 uker</td><td class="num">19 uker i snitt (2024)</td><td>KS</td></tr>
+              <tr><td>Statsforvalterne, standard saksgang</td><td class="num">4 uker</td><td class="num">29 uker i snitt (2024)</td><td>KS, tall fra fylkeskommunene (FAKS)</td></tr>
+              <tr><td>Mattilsynet, spesielle omstendigheter</td><td class="num">–</td><td class="num">41 uker i snitt (2024)</td><td>KS</td></tr>
+              <tr><td>Statsforvalterne, spesielle omstendigheter</td><td class="num">–</td><td class="num">57 uker i snitt (2024)</td><td>KS, tall fra FAKS</td></tr>
+              <tr><td>Klagebehandling i Mattilsynet, Møre og Romsdal</td><td class="num">12 uker</td><td class="num">Erfaring om opptil 2 år</td><td>KS</td></tr>
             </tbody>
           </table>
         </div>
       </details>
       <div class="panel-foot">
-        <span>Kilder: KS (27.06.2025), iLaks/SinkabergHansen (2024), Nofima (2011).</span>
-        <span>Slik kunne nøkkeltallene vært publisert løpende, per etat og embete.</span>
+        <span>Kilder: NTNU Samfunnsforskning (2025), KS (27.06.2025). «Spesielle omstendigheter» er blant annet klagesaker, dispensasjoner og saker på vent.</span>
+        <span>Vi har ikke funnet nyere tall, så virkningen av reglene fra februar 2024 er ukjent.</span>
       </div>
     </div>
 
     <div class="facts">
       <div class="fact">
-        <div class="big">§ 7</div>
-        <p>Tidsfristforskriften gjør oversittede frister rettslig kostnadsfrie. Det gjelder også klageinstanser, inkludert departementet.</p>
+        <div class="big">Ingen følger</div>
+        <p>Etter forskriften § 7 har en brutt frist ingen betydning for vedtaket og gir ingen rett til erstatning. Fylkeskommunen har ingen virkemidler overfor etatene.</p>
       </div>
       <div class="fact">
-        <div class="big">Juni 2025</div>
-        <p>De koordinerende myndighetene slår selv alarm: KS’ fylkesordfører- og rådslederkollegium skrev til tre departementer og ba om tiltak.</p>
+        <div class="big">125 av 139 avslag</div>
+        <p>omtaler manglende eller usikker kunnskap (2020–2024). I nesten én av fire var føre-var-prinsippet avgjørende. Kilde: ÅRSAK-prosjektet, 2026.</p>
       </div>
       <div class="fact">
-        <div class="big">Ingen eier helheten</div>
-        <p>Riksrevisjonen (Dokument 3:12, 2022–2023) og Havbruksutvalget (NOU 2023:23) beskriver flere sektormyndigheter med separate vedtak etter hver sin lov, uten felles styring.</p>
+        <div class="big">Stortinget har bedt om det</div>
+        <p>I juni 2025 ba Stortinget regjeringen sikre raskere og mer samordnet behandling av lokalitetssøknader (vedtak 1044). Samme måned ba KS tre departementer om tiltak.</p>
       </div>
     </div>
 
@@ -135,7 +137,7 @@
       <div class="sub-head">
         <p class="eyebrow">Samme sak, to systemer</p>
         <h3>En ny lokalitet, behandlet i dag og i et nytt system</h3>
-        <p>I dag går søknaden til etatene etter tur, med snittidene fra 2024. I det nye systemet jobber alle samtidig i én sakmappe. Dra i tidslinjen eller trykk på «Spill av».</p>
+        <p>Øverst er snittidene fra 2024 lagt inn i dagens saksgang. Nederst er målbildet, der etatene forbereder seg under høringen og konkluderer når den er ferdig. Dra i tidslinjen eller trykk på «Spill av».</p>
       </div>
       <div class="panel" id="timeline">
         <div class="tl-controls">
@@ -150,14 +152,14 @@
           </div>
           <div class="ds-toggle-group" role="radiogroup" aria-label="Skala" data-size="sm">
             <button type="button" class="ds-button" role="radio" data-variant="primary" data-zoom="56" aria-checked="true">Samme skala</button>
-            <button type="button" class="ds-button" role="radio" data-variant="tertiary" data-zoom="10" aria-checked="false">Zoom: 10 uker</button>
+            <button type="button" class="ds-button" role="radio" data-variant="tertiary" data-zoom="12" aria-checked="false">Zoom: 12 uker</button>
           </div>
         </div>
         <div class="tl-panel" data-sys="today" id="tl-today">
           <div class="tl-panel-head">
             <h4>I dag</h4>
-            <span class="ds-tag" data-size="sm" data-color="info">Snitt 2024</span>
-            <span class="small">Rekkefølgen er forenklet og varierer mellom fylker.</span>
+            <span class="ds-tag" data-size="sm" data-color="info">Regneeksempel, snitt 2024</span>
+            <span class="small">Forutsetter at etatenes tid er målt fra de får høringsmerknadene.</span>
           </div>
           <div class="g-body"></div>
           <div class="g-axis"><span></span><div class="ticks"></div></div>
@@ -167,7 +169,7 @@
           <div class="tl-panel-head">
             <h4>Nytt system · spor B</h4>
             <span class="ds-tag" data-size="sm" data-color="accent">Målbilde</span>
-            <span class="small">Fire av de seks ukene er offentlig ettersyn, som er lovpålagt allerede i dag.</span>
+            <span class="small">Halvparten av tiden er offentlig ettersyn, som er like langt som i dag.</span>
           </div>
           <div class="g-body"></div>
           <div class="g-axis"><span></span><div class="ticks"></div></div>
@@ -179,18 +181,17 @@
             <table class="ds-table steps-table" data-size="sm">
               <thead><tr><th>Når</th><th>Hva skjer</th><th>Hvem</th><th>Støtte fra systemet</th></tr></thead>
               <tbody>
-                <tr><td>Før søknad</td><td>Søkeren ser handlingsrom i resipientregnskapet og kunnskapslaget, og planlegger forundersøkelser</td><td>Søker</td><td>Åpne kart og tall</td></tr>
-                <tr><td>Dag 0</td><td>Søknad sendes og valideres automatisk</td><td>Søker</td><td>Regler i kode, autoutfylling fra registre</td></tr>
-                <tr><td>Dag 1</td><td>Resipientsjekk og sporvalg; sakmappen åpnes for alle etater; høringsvarsel sendes</td><td>Fylkeskommunen</td><td>Automatisk kontroll mot regnskap og kunnskapslag</td></tr>
-                <tr><td>Dag 1–14</td><td>Etatene vurderer parallelt og melder begrunnede innvendinger innen 10 virkedager</td><td>Kommune og sektoretater</td><td>AI-utkast med kildehenvisning, nedtelling</td></tr>
-                <tr><td>Uke 1–4</td><td>Offentlig ettersyn; innspill kommer inn via app og web</td><td>Publikum</td><td>Gruppering av innspill med ordrette sitater</td></tr>
-                <tr><td>Uke 5</td><td>Motstrid mellom etater avklares; innspill besvares</td><td>Fylkeskommunen leder</td><td>Konfliktdeteksjon, utkast til svar</td></tr>
-                <tr><td>Uke 6</td><td>Vedtak, juridisk kontroll og signatur; publisering i eInnsyn og Akvakulturregisteret</td><td>Fylkeskommunen</td><td>Utkast med sporbar begrunnelse</td></tr>
-                <tr><td>Etter vedtak</td><td>Tre ukers klagefrist; ved klage får klageinstansen hele sakmappen med en gang</td><td>Klageinstans</td><td>Komplett digital saksmappe, frist for klagebehandling</td></tr>
+                <tr><td>Før søknad</td><td>Søkeren ser tilstand og ledig kapasitet i fjorden og planlegger forundersøkelser</td><td>Søker</td><td>Åpne kart og tall</td></tr>
+                <tr><td>Dag 0</td><td>Søknaden sendes, og maskinelle krav sjekkes</td><td>Søker</td><td>Regler i kode, autoutfylling fra registre</td></tr>
+                <tr><td>Dag 1</td><td>Spor velges, sakmappen åpnes for alle, høringsvarsel sendes</td><td>Fylkeskommunen</td><td>Kontroll mot regnskap og kunnskapslag</td></tr>
+                <tr><td>Uke 0–4</td><td>Offentlig ettersyn. Etatene forbereder vurderingene og etterlyser det som mangler</td><td>Publikum, kommunen, etatene</td><td>Innspill grupperes med ordrette sitater</td></tr>
+                <tr><td>Uke 4–6</td><td>Kommunen uttaler seg, og etatene konkluderer med innspillene foran seg, innen 10 virkedager</td><td>Kommunen og fire etater</td><td>Utkast med kildehenvisning, felles nedtelling</td></tr>
+                <tr><td>Uke 6–8</td><td>Motstrid avklares, innspill besvares, vedtaket skrives og signeres</td><td>Fylkeskommunen</td><td>Varsel om motstrid, sporbar begrunnelse</td></tr>
+                <tr><td>Uke 8–11</td><td>Klagefrist. Ved klage får klageinstansen hele sakmappen med en gang</td><td>Klageinstans</td><td>Frist også for klagebehandlingen</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="small" style="margin-top:.75rem">Etater som ikke melder innvendinger innen fristen, regnes å ikke ha innvendinger til konsultasjonen. Det gjelder ikke Statsforvalterens egen utslippstillatelse, som alltid krever et aktivt vedtak.</p>
+          <p class="small" style="margin-top:.75rem">En uttalelse kan utebli. Da avgjør fylkeskommunen på det som ligger i mappen. Vedtak fra Mattilsynet og Kystverket og miljøvurderingen fra Statsforvalteren kan ikke utebli. Brytes den fristen, publiseres bruddet, gebyret reduseres, og saken tilbys et embete med ledig kapasitet.</p>
         </details>
       </div>
     </div>
@@ -201,15 +202,15 @@
 <section class="chapter tint" id="sakene" data-slide>
   <div class="wrap">
     <div class="chapter-head">
-      <p class="eyebrow"><b>Kapittel 2</b> · Fem saker som viser mønsteret</p>
-      <h2>Tiden går med til organiseringen, ikke til vurderingene</h2>
-      <p class="lede">Sakene er valgt fordi tidsbruken skyldes måten forvaltningen er organisert på, ikke hensyn som i seg selv krevde mer tid. Velg en sak for å se forløpet og hva den ville blitt i et nytt system.</p>
+      <p class="eyebrow"><b>Kapittel 2</b> · Sakene</p>
+      <h2>Fem saker, fem steder der tiden blir borte</h2>
+      <p class="lede">Sakene er valgt fordi de viser ulike årsaker, og de er ikke et representativt utvalg. To av dem endte med et nei som var begrunnet i tilstanden i fjorden. Spørsmålet er hvorfor svaret tok så lang tid.</p>
     </div>
     <div class="cases">
       <div>
         <div class="case-list" id="case-list" role="group" aria-label="Velg sak"></div>
         <div class="case-axis" aria-hidden="true"><span></span><div class="ticks" id="case-ticks"></div></div>
-        <p class="small" style="margin-top:.75rem;padding-inline:.7rem"><span class="today">■</span> Tid i dag &nbsp; <span class="new">■</span> Tid i nytt system, der dokumentet oppgir et mål.</p>
+        <p class="small" style="margin-top:.75rem;padding-inline:.7rem"><span class="today">■</span> Tid i dag &nbsp; <span class="new">■</span> Tid i nytt system, der det finnes et mål.</p>
       </div>
       <article class="panel case-detail" id="case-detail" aria-live="polite"></article>
     </div>
@@ -220,29 +221,29 @@
 <section class="chapter" id="kostnaden" data-slide>
   <div class="wrap">
     <div class="chapter-head">
-      <p class="eyebrow"><b>Kapittel 3</b> · Hva det koster</p>
-      <h2>Ventetiden rammer de beste prosjektene hardest</h2>
-      <p class="lede">Lang og uforutsigbar saksbehandling er ikke nøytral. Den rammer drift, investeringer og miljø.</p>
+      <p class="eyebrow"><b>Kapittel 3</b> · Følger og årsaker</p>
+      <h2>Ventetiden rammer drift, investeringer og miljø</h2>
+      <p class="lede">Vi har ikke funnet noen beregning av hva ventetiden koster samlet. Det som kan vises, er enkeltvirkninger.</p>
     </div>
     <div class="costs">
-      <div class="cost"><h4>Fiskehelse og drift</h4><p>Oppdrettere i Nordland har måttet slakte ut fisk for tidlig og flytte fisk med brønnbåt fordi økt MTB ikke ble behandlet i tide, også i områder med påvist sykdom.</p></div>
-      <div class="cost"><h4>Investeringer</h4><p>Ny teknologi krever store investeringer før første fisk. Når svaret kan ta 2–8 år, øker kapitalkostnaden og risikoen, og det blir mer attraktivt å vente eller å bygge utenfor Norge.</p></div>
-      <div class="cost"><h4>Miljøgevinster som uteblir</h4><p>Når lukket teknologi møter tyngre prosess enn åpne merder, fortsetter de åpne merdene. Statsforvalteren påpekte selv i Watermoon-saken at et avslag betyr at det åpne anlegget fortsetter.</p></div>
-      <div class="cost"><h4>Ressurser i forvaltningen</h4><p>Etatene bruker tid på å etterlyse dokumentasjon, sette sammen data for hånd og svare på purringer, i stedet for på faglige vurderinger.</p></div>
-      <div class="cost"><h4>Tillit</h4><p>Når frister brytes systematisk uten konsekvens, svekkes tilliten til forvaltningen, både hos næringen og hos dem som vil verne fjordene.</p></div>
+      <div class="cost"><h4>Fiskehelse og drift</h4><p>Oppdrettere i Nordland fortalte i 2024 at de måtte slakte ut fisk for tidlig og flytte fisk med brønnbåt fordi økt MTB ikke ble behandlet i tide.</p></div>
+      <div class="cost"><h4>Investeringer</h4><p>Når ingen kan si om svaret kommer om ett eller fem år, øker risikoen. Da blir det tryggere å vente enn å satse på noe nytt.</p></div>
+      <div class="cost"><h4>Miljøgevinster som uteblir</h4><p>Et rent bytte fra åpen til lukket merd har ingen egen vei i dag. Statsforvalteren skrev i Brandaskuta-saken at avslaget betyr at anlegget fortsetter med åpne merder.</p></div>
+      <div class="cost"><h4>Ressurser i forvaltningen</h4><p>Saker stopper på dokumentasjon som mangler, og på flere søknader om samme areal. Hvor mange timer som går med, er ikke målt.</p></div>
+      <div class="cost"><h4>Tillit</h4><p>Frister som brytes uten følger, svekker tilliten, både hos søkere og hos dem som vil verne fjordene.</p></div>
     </div>
 
     <div class="sub" id="arsaker" data-slide>
       <div class="sub-head">
         <p class="eyebrow">Hvorfor det skjer, og hva som løser det</p>
-        <h3>Seks trekk ved systemet, seks prinsipper som svarer på dem</h3>
-        <p>Forsinkelsene skyldes ikke enkeltpersoner, men hvordan systemet er bygget. Hver årsak til venstre har et prinsipp til høyre.</p>
+        <h3>Sju årsaker, sju svar</h3>
+        <p>Noe av tiden skyldes hvordan systemet er bygget, og noe skyldes at det mangler folk og kunnskap. Hver årsak til venstre har et svar til høyre.</p>
       </div>
       <div class="causes-head" aria-hidden="true">
         <span></span><span class="eyebrow">Årsak i dag</span><span></span><span class="eyebrow">Prinsipp i nytt system</span>
       </div>
       <div class="causes" id="causes"></div>
-      <div class="ds-alert human-band" data-color="info"><p><strong>Det sjuende prinsippet gjelder alt: mennesker beslutter.</strong> AI forbereder, sammenstiller og foreslår. Skjønn og vedtak tas av navngitte saksbehandlere.</p></div>
+      <div class="ds-alert human-band" data-color="info"><p><strong>Ett prinsipp gjelder alt: mennesker beslutter.</strong> AI forbereder, sammenstiller og foreslår. Skjønn utøves og vedtak fattes av navngitte saksbehandlere.</p></div>
     </div>
   </div>
 </section>
@@ -251,9 +252,24 @@
 <section class="chapter tint" id="system" data-slide>
   <div class="wrap">
     <div class="chapter-head">
-      <p class="eyebrow"><b>Kapittel 4</b> · Det ideelle systemet</p>
+      <p class="eyebrow"><b>Kapittel 4</b> · Målbildet</p>
       <h2>Én inngang, én sakmappe, kunnskapen klar før saken kommer</h2>
       <p class="lede">Byggesteinene finnes allerede: Altinn, Maskinporten, Fiskeridirektoratets Akvakulturportalen og Akvakulturregisteret, BarentsWatch, Vannmiljø og havmodellene til HI og MET. Systemet har tre lag. Trykk på et lag for å se hvordan det virker.</p>
+    </div>
+
+    <div class="panel precedent" id="trondelag" data-slide>
+      <div class="precedent-text">
+        <p class="eyebrow">Det har vært gjort før</p>
+        <h3>Trøndelag 2002–2005: fra 20 måneder til 6 uker</h3>
+        <p>Fiskeridirektoratet i Trøndelag fikk myndighet til å avgjøre kurante saker også etter forurensningsloven, matloven og havne- og farvannsloven. Saksbehandlerne møttes hver uke. Kvaliteten ble vurdert som i all hovedsak god.</p>
+        <p class="small">Forbehold: Tallene er fra direktoratets egen rapport, gjelder kurante saker og er regnet uten kommunens behandling. Det ble ansatt folk før oppstart. Forsøket ble ikke videreført, blant annet fordi miljømyndighetene ikke hadde anledning til å delegere vedtaksmyndigheten.</p>
+      </div>
+      <div class="precedent-bars" role="img" aria-label="Snittid etter kommunens behandling: 20 måneder før forsøket, 6 uker ved slutten av forsøket. Resten av landet ved slutten: 9 til 10 måneder.">
+        <div><span>Før forsøket</span><i class="late" style="width:100%"></i><b>20 md.</b></div>
+        <div><span>Under forsøket</span><i class="ok" style="width:7%"></i><b>6 uker</b></div>
+        <div><span>Landssnitt 2006</span><i class="late" style="width:47.5%"></i><b>9–10 md.</b></div>
+        <p class="small">Snittid etter at kommunen var ferdig. Kilde: NTNU Samfunnsforskning (2025), etter Fiskeridirektoratet (2006).</p>
+      </div>
     </div>
 
     <div class="arch">
@@ -267,7 +283,7 @@
         <div class="layer">
           <div class="layer-top"><span class="kicker">Lag 2 · Saksbehandling</span><a class="go" href="#sakmappe">Se sakmappen ↓</a></div>
           <h4>Felles sakmappe, alle samtidig</h4>
-          <p>Etatene arbeider i samme mappe med synlig nedtelling mot fristen. AI lager utkast til uttalelser med kildehenvisning og varsler om motstrid. Søkeren ser til enhver tid hvor saken står.</p>
+          <p>Kommunen og etatene arbeider i samme mappe fra dag 1, med synlig nedtelling mot fristen. AI lager utkast med kildehenvisning og varsler om motstrid. Søkeren ser hele tiden hvor saken står.</p>
           <div class="etater"><span>Kommunen</span><span>Fiskeri&shy;direktoratet</span><span>Mattilsynet</span><span>Kystverket</span><span>Stats&shy;forvalteren</span></div>
         </div>
         <div class="layer">
@@ -275,9 +291,9 @@
           <h4>Kunnskap på forhånd</h4>
           <p>Holdes oppdatert uavhengig av enkeltsaker, slik at ingen sak må stanse mens kunnskap bygges.</p>
           <div class="datalag">
-            <div><b>Resipientregnskap per vannforekomst</b><small>Nitrogen, fosfor, organisk stoff og sink: tilførsler, kapasitet og gjenværende handlingsrom. TEOTIL, Vannmiljø, HI og MET.</small></div>
+            <div><b>Resipientregnskap</b><small>Tilførsler, tilstand og ledig kapasitet for nitrogen, fosfor, organisk stoff, sink og oksygen. Føres per vannforekomst, og samlet der fjorder henger sammen.</small></div>
             <div><b>Kunnskapslag for natur og areal</b><small>Sårbare naturtyper, farleder, kulturminner og arealplaner. Undersøkelser fra tidligere saker gjenbrukes.</small></div>
-            <div><b>Driftsdata</b><small>Lus, sykdom og utslipp fra BarentsWatch og anleggenes rapportering, inkludert målt rensegrad for lukkede anlegg.</small></div>
+            <div><b>Driftsdata</b><small>Lus, sykdom og utslipp fra BarentsWatch og anleggenes egen rapportering, også målt oppsamling i lukkede anlegg.</small></div>
           </div>
         </div>
       </div>
@@ -339,7 +355,7 @@
                   <div class="ds-field"><input class="ds-input" type="checkbox" id="a-strom" checked><label class="ds-label" data-weight="regular" for="a-strom">Strømmåling (forundersøkelse)</label></div>
                   <div class="ds-field"><input class="ds-input" type="checkbox" id="a-bunn"><label class="ds-label" data-weight="regular" for="a-bunn">Bunnundersøkelse etter NS 9410</label></div>
                   <div class="ds-field"><input class="ds-input" type="checkbox" id="a-fort" checked><label class="ds-label" data-weight="regular" for="a-fort">Fortøyningsanalyse etter NS 9415</label></div>
-                  <div class="ds-field"><input class="ds-input" type="checkbox" id="a-rens"><label class="ds-label" data-weight="regular" for="a-rens">Dokumentert rensegrad for lukket anlegg</label></div>
+                  <div class="ds-field"><input class="ds-input" type="checkbox" id="a-rens"><label class="ds-label" data-weight="regular" for="a-rens">Dokumentert oppsamling av slam, lukket anlegg</label></div>
                 </div>
               </div>
             </fieldset>
@@ -368,18 +384,18 @@
     <div class="sub" id="sakmappe" data-slide>
       <div class="sub-head">
         <p class="eyebrow">Visning · Saksbehandlerens sakmappe</p>
-        <h3>Fem etater i samme mappe, samtidig</h3>
-        <p>Hver etat ser nedtellingen mot fristen. AI lager utkast med kildehenvisning og varsler om motstrid, men utkastet sendes ikke før en saksbehandler har lest og signert det.</p>
+        <h3>Fem instanser i samme mappe, med ulik rolle når fristen går ut</h3>
+        <p>Kommunen og Fiskeridirektoratet gir uttalelser. Mattilsynet og Kystverket fatter egne vedtak, og Statsforvalteren vurderer om saken trenger særskilt tillatelse. Derfor må en brutt frist få ulik virkning. Velg «Virkedag 11» for å se forskjellen.</p>
       </div>
       <div class="panel">
         <div class="folder-bar">
           <div class="folder-meta"><span><b>Sak 2026/0412</b> · Nordneset, utvidelse 1 560 t MTB</span><span class="ds-tag" data-size="sm" data-color="accent">Spor B</span><span class="ds-tag" data-size="sm" data-color="warning">Eksempel</span></div>
           <div class="ds-toggle-group" role="radiogroup" aria-label="Dag i saken" data-size="sm">
             <button type="button" class="ds-button" role="radio" data-variant="primary" data-day="7" aria-checked="true">Virkedag 7</button>
-            <button type="button" class="ds-button" role="radio" data-variant="tertiary" data-day="11" aria-checked="false">Virkedag 11: frist passert</button>
+            <button type="button" class="ds-button" role="radio" data-variant="tertiary" data-day="11" aria-checked="false">Virkedag 11</button>
           </div>
         </div>
-        <div class="ds-alert conflict" data-color="warning" id="conflict"><p><b>Motstrid oppdaget.</b> Kystverket foreslår å flytte nordre fortøyning 120 m sørover. Fiskeridirektoratet har registrert et gytefelt sør for lokaliteten. Fylkeskommunen avklarer i uke 5. <span class="small">Varselet er laget automatisk. Avklaringen gjøres av saksbehandler.</span></p></div>
+        <div class="ds-alert conflict" data-color="warning" id="conflict"><p><b>Motstrid oppdaget.</b> Kystverket vil ha nordre fortøyning flyttet 120 m sørover. Fiskeridirektoratet har registrert et gytefelt sør for lokaliteten. Fylkeskommunen leder avklaringen før vedtak. <span class="small">Varselet er laget automatisk. Avklaringen gjøres av mennesker.</span></p></div>
         <div class="cols" id="cols"></div>
         <p class="small" id="folder-note" style="margin-top:1rem"></p>
       </div>
@@ -390,7 +406,7 @@
       <div class="sub-head">
         <p class="eyebrow">Visning · Resipientregnskapet</p>
         <h3>Hva fjorden tåler, synlig før søknaden sendes</h3>
-        <p>Velg en vannforekomst og prøv et tiltak. Regnskapet viser straks om søknaden ligger innenfor handlingsrommet, og hvilke varianter som kan godkjennes. I Watermoon-saken gikk 2,5 år med til å vente på denne typen kunnskap.</p>
+        <p>Regnskapet gir en indikasjon, ikke et vedtak. Prøv særlig to ting: hva lukket anlegg gjør med nitrogenet, og hva som skjer når du tar med søknadene som allerede ligger i køen.</p>
       </div>
       <div class="recip">
         <div class="panel">
@@ -418,14 +434,25 @@
             <input type="range" id="r-mtb" min="0" max="6240" step="390" value="1560">
           </div>
           <div class="ds-field" id="r-rens-f">
-            <label class="ds-label range-label" for="r-rens">Målt rensegrad, lukket anlegg <output id="r-rens-o" for="r-rens"></output></label>
+            <label class="ds-label range-label" for="r-rens">Andel av slammet som samles opp <output id="r-rens-o" for="r-rens"></output></label>
             <input type="range" id="r-rens" min="0" max="90" step="5" value="60">
           </div>
+          <div class="ds-field" id="r-queue-f">
+            <input class="ds-input" type="checkbox" id="r-queue"><label class="ds-label" data-weight="regular" for="r-queue" id="r-queue-l"></label>
+          </div>
           <div class="loads" id="loads"></div>
-          <div class="load-key" aria-hidden="true"><span><i style="background:var(--ink-3)"></i>Belastning i dag</span><span><i style="background:var(--today)"></i>Søknaden</span><span><i style="background:repeating-linear-gradient(135deg,var(--new) 0 2px,transparent 2px 5px);border:1px solid var(--new)"></i>Reduksjon</span><span><i class="cap"></i>Kapasitet</span></div>
-          <div class="ds-alert verdict" data-color="info" id="verdict"></div>
+          <div class="load-key" aria-hidden="true"><span><i style="background:var(--ink-3)"></i>Belastning i dag</span><span><i style="background:var(--warn)"></i>I køen</span><span><i style="background:var(--today)"></i>Søknaden</span><span><i style="background:repeating-linear-gradient(135deg,var(--new) 0 2px,transparent 2px 5px);border:1px solid var(--new)"></i>Reduksjon</span><span><i class="cap"></i>Kapasitet</span></div>
+          <div class="o2" id="o2"></div>
+          <div class="ds-alert verdict" data-color="info" id="verdict" role="status"></div>
         </div>
       </div>
+      <details class="ds-details model-note">
+        <summary>Hva modellen er, og ikke er</summary>
+        <div>
+          <p>Fjorden og kapasitetstallene er oppdiktet. Fordelingen mellom slam og løste stoffer er derimot hentet fra forskning: om lag 27 % av nitrogenet og 63 % av fosforet som slippes ut fra norske lakseanlegg, er partikler (Wang mfl., 2012). Havforskningsinstituttet sier det samme: slam er relativt enkelt å fjerne, mens løst karbon, nitrogen og fosfor er utfordrende å rense.</p>
+          <p>Modellen regner ikke ut hvordan utslippet påvirker oksygenet, og den mangler sink, som var en del av begrunnelsen i Brandaskuta-saken. Den behandler hver vannforekomst for seg. I Hardanger deler flere fjorder samme terskelbasseng, og da må regnskapet føres samlet. Marginen på 80 % er valgt for eksemplet og må settes faglig.</p>
+        </div>
+      </details>
     </div>
 
     <!-- Høring -->
@@ -458,7 +485,7 @@
               <ul class="cons">
                 <li>Anlegget blir om lag 40 m lengre mot øst.</li>
                 <li>Lys fra fôrflåten er uendret.</li>
-                <li>Etter tiltaket er 88 % av fjordens handlingsrom for nitrogen brukt.</li>
+                <li>Etter tiltaket er 88 % av fjordens kapasitet for nitrogen brukt.</li>
                 <li>Høringsfrist om fire uker.</li>
               </ul>
               <label class="sr-only" for="h-text">Ditt innspill</label>
@@ -485,29 +512,29 @@
       <div class="sub-head">
         <p class="eyebrow">Proporsjonalitet</p>
         <h3>Tre spor etter kompleksitet og miljøeffekt</h3>
-        <p>Enkle saker og saker som reduserer belastningen, får en rask vei. Kompliserte saker får den tiden de trenger, men med frister. Gulvet i hvert spor er satt av krav som ikke kan komprimeres.</p>
+        <p>Målene gjelder planavklarte saker med komplett søknad, og først når etatene holder dagens frister. Gulvet i hvert spor er satt av krav som ikke kan kortes ned.</p>
       </div>
       <div class="spor3">
         <div class="spor-card">
           <span class="letter">A</span>
-          <span class="time">1–2 uker</span>
-          <span class="today-was">I dag: måneder til år</span>
-          <p>Fornyelser og endringer uten økt samlet belastning, inkludert bytte fra åpen til lukket teknologi.</p>
-          <div class="floor"><span>Hva setter gulvet</span>Varsling til berørte og etatenes frist</div>
+          <span class="time">3–4 uker</span>
+          <span class="today-was">I dag: 27 uker i snitt for alle endringer</span>
+          <p>Endringer som ikke øker utslippet av noe stoff og ikke tar nytt areal, for eksempel bytte fra åpen til lukket merd med dokumentert oppsamling.</p>
+          <div class="floor"><span>Hva setter gulvet</span>Varsling av berørte og to uker til etatene</div>
         </div>
         <div class="spor-card">
           <span class="letter">B</span>
-          <span class="time">6–8 uker</span>
-          <span class="today-was">I dag: 1–3 år</span>
-          <p>Ny lokalitet eller utvidelse uten konsekvensutredning.</p>
-          <div class="floor"><span>Hva setter gulvet</span>Fire ukers offentlig ettersyn</div>
+          <span class="time">8–10 uker</span>
+          <span class="today-was">I dag: 79 uker i snitt for ny lokalitet</span>
+          <p>Ny lokalitet eller utvidelse uten konsekvensutredning. Er marginen i fjorden liten, vurderer Statsforvalteren særskilt tillatelse.</p>
+          <div class="floor"><span>Hva setter gulvet</span>Fire ukers offentlig ettersyn, og to uker til å konkludere etterpå</div>
         </div>
         <div class="spor-card">
           <span class="letter">C</span>
           <span class="time">4–6 måneder</span>
-          <span class="today-was">I dag: 3–4 år</span>
-          <p>Saker som krever konsekvensutredning.</p>
-          <div class="floor"><span>Hva setter gulvet</span>To høringer på minst seks uker (KU-forskriften § 25) og søkers utredningstid</div>
+          <span class="today-was">I dag: 3–4 år i fire saker 2006–2011, nyere tall mangler</span>
+          <p>Saker som krever konsekvensutredning, regnet fra utredningen er levert.</p>
+          <div class="floor"><span>Hva setter gulvet</span>Høring på minst seks uker (KU-forskriften § 25). Søkerens utredningstid kommer i tillegg</div>
         </div>
       </div>
     </div>
@@ -517,7 +544,7 @@
       <div class="sub-head">
         <p class="eyebrow">AI og rettslige rammer</p>
         <h3>AI forbereder. Mennesker beslutter.</h3>
-        <p>AI gjør saksbehandlingen raskere og mer konsistent, men skjønn og vedtak forblir menneskelig.</p>
+        <p>AI kan ta en del av arbeidet med å lete, sortere og skrive utkast. Hvor mye det hjelper i akvakultursaker, er ikke målt.</p>
       </div>
       <div class="table-scroll"><table class="ds-table ai-table"><thead><tr><th>Oppgave</th><th>Modenhet</th><th>Merknad</th></tr></thead><tbody id="ai-list"></tbody></table></div>
       <div class="legal">
@@ -534,67 +561,183 @@
 <section class="chapter" id="veien" data-slide>
   <div class="wrap">
     <div class="chapter-head">
-      <p class="eyebrow"><b>Kapittel 5</b> · Realisme og veien dit</p>
-      <h2>3–5 år, og de to første stegene kan tas nå</h2>
-      <p class="lede">Målbildet er realistisk, men de største hindrene er juridiske og organisatoriske, ikke tekniske. De to raskeste stegene krever ingen lovendring og gir verdi med en gang.</p>
+      <p class="eyebrow"><b>Kapittel 5</b> · Veien dit</p>
+      <h2>Det viktigste tiltaket er ikke en plattform</h2>
+      <p class="lede">Å komme fra 47 til 8 uker krever fem grep. Ett av dem betyr mer enn de fire andre til sammen: at etatene holder fristen de allerede har. Uten det stopper gevinsten av portal og nye regler på 35 uker.</p>
     </div>
-    <div class="panel">
-      <div class="panel-head"><h3>Anslått tid per del</h3><span class="small">Heltrukket: nedre anslag · skravert: øvre anslag</span></div>
-      <div class="road" id="road"></div>
+    <div class="panel" id="tidsgevinst">
+      <div class="panel-head"><h3>Hvor kommer tidsgevinsten fra?</h3><span class="ds-tag" data-size="sm" data-color="info">Regneeksempel, spor B</span></div>
+      <div class="gains">
+        <div id="gain-list" role="group" aria-label="Velg tiltak"></div>
+        <div class="gain-result">
+          <p class="gain-total" role="status"><b id="gain-weeks"></b><span id="gain-saved"></span></p>
+          <div class="g-body tl-panel" id="gain-chart"></div>
+          <p class="small" id="gain-note"></p>
+        </div>
+      </div>
+      <div class="panel-foot"><span>Bygger på samme snittider som tidslinjen i kapittel 1. Virkningen av hvert tiltak avhenger av hvilke andre som er slått på, så tallene kan ikke summeres.</span></div>
     </div>
 
     <div class="sub" id="lovendringer" data-slide>
       <div class="sub-head">
-        <p class="eyebrow">Lovendringer som trengs</p>
-        <h3>Seks endringer gjør systemet mulig</h3>
-        <p>De to første kan gjøres uten ny lov. Hver endring er koblet til saken den ville løst.</p>
+        <p class="eyebrow">Endringene som trengs</p>
+        <h3>Åtte endringer, i rekkefølgen de kan gjøres</h3>
+        <p>De tre første kan starte uten ny lov eller forskrift. Hver endring er koblet til saken eller regelen den svarer på.</p>
       </div>
       <ol class="laws">
-        <li><div><h4>Åpne tall og fordeling av saker</h4><p>Saksbehandlingstid per etat og embete publiseres løpende, og saker kan fordeles mellom embeter når køen vokser. Kan gjøres i instruks og tildelingsbrev.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="success">Uten ny lov</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Nordland</span></div></li>
-        <li><div><h4>Resipientregnskap som kunnskapsgrunnlag</h4><p>Vedtak etter forurensningsloven bygger på et offentlig, løpende oppdatert regnskap per vannforekomst, ikke på utredninger som startes sak for sak.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="success">Uten ny lov</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Watermoon</span></div></li>
-        <li><div><h4>Parallell behandling som hovedregel</h4><p>Etatene behandler søknaden samtidig, også mens dispensasjon eller planendring pågår, slik akvakulturloven § 15 allerede åpner for.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">§ 15</span></div></li>
-        <li><div><h4>Frister med konsekvens</h4><p>Tidsfristforskriften § 7 endres slik at oversittede frister for etatenes uttalelser regnes som ingen innvendinger, mens selve vedtaket krever aktivt skjønn. Klageinstanser, også departementet, får egne frister.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Norsk Sjømat</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Blár</span></div></li>
-        <li><div><h4>Rask vei for endringer som reduserer belastningen</h4><p>Bytte fra åpen til lukket teknologi og andre endringer uten økt samlet utslipp behandles i spor A, i tråd med Havbruksutvalgets anbefaling om utslippstillatelser.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Watermoon</span></div></li>
-        <li><div><h4>Lik prosess for renere teknologi og ytelsesbaserte tillatelser</h4><p>Alle lukkede anlegg får standardkrav i forskrift på linje med åpne merder, med en definert standard for måling og verifisering av rensegrad. Endringen i forurensningsforskriften i januar 2026, som åpnet for at flere anlegg med lukkede enheter reguleres i forskrift, er et første steg.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Watermoon</span></div></li>
+        <li><div><h4>Åpne tall og fordeling av saker</h4><p>Tid per etat og embete publiseres hvert kvartal, og saker kan flyttes til et embete med ledig kapasitet. Fylkeskommunene samler tallene allerede.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="success">Uten ny lov</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Nordland</span></div></li>
+        <li><div><h4>Folk og kompetanse der køen er</h4><p>Mattilsynet og statsforvalterne får som mål å holde fire uker i standardsaker, og midler til å klare det. Forslaget er ikke kostnadsberegnet.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="success">Uten ny lov</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Budsjett</span></div></li>
+        <li><div><h4>Resipientregnskap som felles grunnlag</h4><p>Forurensningsforskriften §&nbsp;34&#8209;2 bruker allerede vannforekomstens tilstand og resipientens tålegrense som vilkår. Regnskapet gir vilkårene et åpent tallgrunnlag. Miljømyndighetene setter grensene.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="success">Uten ny lov</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Watermoon</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Lysefjorden</span></div></li>
+        <li><div><h4>Fristen løper fra høringen er ferdig</h4><p>Tidsfristforskriften § 4 endres slik at etatenes frist løper fra høringen er avsluttet, og kommunen uttaler seg innen to uker etter. Når kommunen samtykker etter akvakulturloven § 15, behandles plan og lokalitet samtidig.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="info">Forskrift</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">§ 15</span></div></li>
+        <li><div><h4>Frister med følger, tilpasset rollen</h4><p>Uteblir en uttalelse, avgjøres saken uten. Er et vedtak forsinket, reduseres gebyret etter mønster av byggesaksforskriften §&nbsp;7&#8209;6, og saken kan flyttes. Klagefristen på tolv uker følges opp på samme måte, og departementet får en egen frist.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="info">Forskrift</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Blár</span></div></li>
+        <li><div><h4>Rask vei for endringer som reduserer belastningen</h4><p>Planavklarte endringer uten økt utslipp av noe stoff og uten nytt areal avgjøres på tre til fire uker. Plan- og bygningsloven §&nbsp;21&#8209;7 har allerede en treukersfrist for enkle byggesaker.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="info">Forskrift</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Watermoon</span></div></li>
+        <li><div><h4>Krav etter dokumentert utslipp</h4><p>En felles standard for å måle oppsamling i lukkede anlegg, og standardkrav i forskrift for anlegg som oppfyller den. I dag trenger anlegg med vanninntak og avløp egen tillatelse uansett. Endringen i januar 2026 rørte ikke ved det.</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="info">Forskrift</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Watermoon</span></div></li>
+        <li><div><h4>Delegering og én sakseier</h4><p>Hjemmel for at én myndighet kan avgjøre kurante saker etter flere lover. Manglende adgang til å delegere var en av grunnene til at forsøket i Trøndelag stoppet. Stortinget har bedt regjeringen vurdere et fiskeri- og havbruksdirektorat med myndighet til lokalitetsavklaringer (vedtak 1045).</p></div><div class="meta"><span class="ds-tag" data-size="sm" data-color="warning">Lov</span><span class="ds-tag" data-size="sm" data-variant="outline" data-color="neutral">Trøndelag</span></div></li>
       </ol>
+    </div>
+
+    <div class="sub" id="tidsplan" data-slide>
+      <div class="sub-head">
+        <p class="eyebrow">Tidsplan</p>
+        <h3>Første resultater innen ett år, full drift tidligst om fire til fem</h3>
+        <p>Dette er anslag. Rettslige og organisatoriske avklaringer vil trolig ta lengre tid enn det tekniske.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Anslått tid per del</h3><span class="small">Heltrukket: nedre anslag · skravert: øvre anslag</span></div>
+        <div class="road" id="road"></div>
+      </div>
     </div>
 
     <div class="sub">
       <div class="sub-head">
-        <p class="eyebrow">Det som ikke kan komprimeres</p>
+        <p class="eyebrow">Det som ikke kan kortes ned</p>
         <h3>Noen frister er der av gode grunner</h3>
       </div>
       <div class="limits">
-        <div><b>Offentlig ettersyn</b><p>Fire uker i vanlige saker, minst seks uker per høring i KU-saker. EUs KU-direktiv krever selv minst 30 dager.</p></div>
-        <div><b>Forundersøkelser</b><p>Søkerens strømmålinger og bunnundersøkelser tar den tiden de tar.</p></div>
-        <div><b>Fjordenes kapasitet</b><p>Ingen plattform skaper resipientkapasitet. Den kan bare gjøre den synlig og fordele den bedre.</p></div>
+        <div><b>Offentlig ettersyn</b><p>Fire uker i vanlige saker, minst seks uker når det kreves konsekvensutredning. EUs KU-direktiv krever minst 30 dager.</p></div>
+        <div><b>Forundersøkelser</b><p>Strømmålinger og bunnundersøkelser tar den tiden de tar, men kan gjøres før søknaden sendes.</p></div>
+        <div><b>Fjordenes kapasitet</b><p>Vannforskriften stenger som hovedregel for tiltak som gjør tilstanden dårligere. Det endrer ikke forslaget.</p></div>
       </div>
-      <div class="two-col" style="margin-top:3rem">
-        <div class="read">
-          <p class="eyebrow">Risiko</p>
-          <p>Sektormyndighetenes vetorett beskytter ulike lovpålagte hensyn, og en løsning må beholde dem.</p>
-          <p>Kortere frister og AI-gruppering av innspill kan svekke legitimiteten lokalt hvis høringen oppleves som en formalitet. Åpenhet om hvordan systemet brukes er derfor en del av løsningen.</p>
-        </div>
-        <div>
-          <p class="callout new">Systemet gjør ikke alle svar positive. Det gir raske svar, og det gjør det lettere å finne varianter som kan godkjennes.</p>
-        </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 INNVENDINGER ============ -->
+<section class="chapter tint" id="innvendinger" data-slide>
+  <div class="wrap">
+    <div class="chapter-head">
+      <p class="eyebrow"><b>Kapittel 6</b> · Innvendinger</p>
+      <h2>De sterkeste innvendingene, og hva vi svarer</h2>
+      <p class="lede">Flere av dem er helt eller delvis riktige. Forslaget er justert etter dem.</p>
+    </div>
+    <div class="objections">
+      <details class="ds-details">
+        <summary>«Dette er et bemanningsproblem, ikke et systemproblem.»</summary>
+        <div><p>Langt på vei riktig. I regnestykket over kommer 25 av 39 uker fra at etatene holder fristen de allerede har. KS peker på manglende kompetanse og ressursknapphet som en del av årsaken. Bedre verktøy kan gi færre timer per sak, men hvor mange vet vi ikke. Derfor står kapasitet som eget punkt, og piloten må måle timer per sak.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«Fristen på fire uker brytes allerede. Hvorfor skulle to uker holde?»</summary>
+        <div><p>Det gjør den ikke av seg selv. To uker er siste steg og forutsetter at etatene har hatt saken i fire uker under høringen. Holder de ikke fire uker først, skal ikke fristen kortes ned.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«Næringen vil ha fart, og miljøet betaler.»</summary>
+        <div><p>Ingen miljøvurdering kan passere på frist i forslaget, og kravene er de samme. Regnskapet gjør det også lettere å si nei tidlig, med tall alle kan se. Men innvendingen treffer på ett punkt: fart er lett å måle, og miljø er vanskelig. Derfor er kvalitet og miljøtilstand egne mål i piloten, og den stoppes hvis kvaliteten faller.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«Lukkede anlegg er ikke rene.»</summary>
+        <div><p>Riktig. Oppsamling tar slam, ikke det som er løst i vannet, og det meste av nitrogenet er løst. Statsforvalteren i Rogaland skriver at rensegraden i slike anlegg erfaringsmessig er svært begrenset. Rask vei gjelder derfor bare når utslippet av alle stoffer går ned og oppsamlingen er dokumentert.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«Fjorden er full. Et regnskap lager ikke mer plass.»</summary>
+        <div><p>Nei, men det viser det før noen bruker år på en søknad. Regnskapet sier heller ikke hvem som skal få den siste plassen når flere søker. Det er et politisk spørsmål, og det står åpent her.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«Et raskere nei hjelper ikke næringen.»</summary>
+        <div><p>Et nei etter åtte uker kan brukes til å søke et annet sted. I Lysefjorden tok det nesten fem år. Fra 2021 til 2023 endte dessuten over 85 % av søknadene med tillatelse, så de fleste venter på et ja.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«Høringen blir en formalitet.»</summary>
+        <div><p>Det offentlige ettersynet er like langt som i dag, og etatene konkluderer først når innspillene er kommet inn. AI kan gruppere dem, men saksbehandlerne må lese alle, og hvert tema skal besvares i vedtaket.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«Store IT-prosjekter i det offentlige sprekker.»</summary>
+        <div><p>Derfor begynner forslaget uten ny plattform. Åpne tall, samtidig arbeid og faste møter mellom etatene kan prøves med verktøyene som finnes. Forsøket i Trøndelag handlet om myndighet og samarbeid, ikke om programvare.</p></div>
+      </details>
+      <details class="ds-details">
+        <summary>«De fleste saker går greit i dag.»</summary>
+        <div><p>Omtrent 80 % regnes som kurante. Men også de tok 31 uker i snitt i 2023, opp fra 21 i 2020. De ukurante tok 66. De løses ikke av kortere frister, men av kunnskap på forhånd, avklart plan og raskere klagebehandling. Piloten begynner med de kurante fordi de kan sammenlignes med året før.</p></div>
+      </details>
+    </div>
+
+    <div class="sub" id="ukjent" data-slide>
+      <div class="sub-head">
+        <p class="eyebrow">Det vi ikke vet</p>
+        <h3>Hull i grunnlaget</h3>
+        <p>Disse tallene mangler eller er usikre. De bør på plass før målbildet blir et vedtak.</p>
+      </div>
+      <div class="limits">
+        <div><b>Hva det koster</b><p>Verken bemanning, regnskap eller plattform er kostnadsberegnet. Gevinsten er heller ikke tallfestet.</p></div>
+        <div><b>Om 2024-reglene virket</b><p>Siden februar 2024 trenger åpne merder som hovedregel ikke egen utslippstillatelse. Vi har ikke funnet tall som viser om det gikk raskere etterpå.</p></div>
+        <div><b>Hvordan etatenes tid er målt</b><p>KS oppgir ikke når klokken starter. Regneeksemplene forutsetter at den starter når etatene får høringsmerknadene.</p></div>
+        <div><b>Hvor mye lukkede anlegg samler opp</b><p>Statsforvalteren i Vestland skriver at det finnes svært lite erfaringsdata. Uten en målestandard er spor A for slike anlegg bare en skisse.</p></div>
+        <div><b>Hvor lang tid KU-saker tar nå</b><p>Tre til fire år er hentet fra fire saker i perioden 2006–2011. Regelverket er endret siden.</p></div>
+        <div><b>Om AI sparer tid i disse sakene</b><p>De beste tallene er britiske, gjelder sortering av høringssvar og kommer fra dem som laget verktøyet.</p></div>
       </div>
     </div>
 
     <div class="sub" id="apne-sporsmal" data-slide>
       <div class="sub-head">
-        <p class="eyebrow">Åpne juridiske spørsmål</p>
+        <p class="eyebrow">Åpne spørsmål</p>
         <h3>Det målbildet ikke har løst ennå</h3>
-        <p>Målbildet er en skisse. Disse spørsmålene må avklares før det kan bli et forslag.</p>
+        <p>Dette er politiske og juridiske valg som må tas av andre enn oss.</p>
       </div>
       <div class="limits">
-        <div><b>Stilltiende godkjenning</b><p>Tjenesteloven § 11 sier at en tillatelse anses gitt når fristen går ut, men § 14 unntar tillatelser som er begrenset i antall på grunn av knappe naturressurser. Holder det å endre tidsfristforskriften § 7, eller trengs en egen regel for etatenes uttalelser?</p></div>
-        <div><b>Samisk konsultasjon</b><p>Etter sameloven kapittel 4 skal konsultasjoner ikke avsluttes så lenge partene antar at enighet er mulig. Det passer ikke med harde frister, og må få et eget steg i sakmappen utenfor fristklokken.</p></div>
-        <div><b>§ 15 i praksis</b><p>Hvorfor følger ikke flere fylkeskommuner kommunens samtykke til parallell behandling? Holder veiledning, eller trengs lovendring?</p></div>
-        <div><b>Hvem eier saken</b><p>Fylkeskommunen koordinerer uten myndighet over etatene. Havbruksforliket i 2025 ba regjeringen vurdere et samlet direktorat med koordinerende ansvar. Hvor bør ansvaret for sakmappen og fristene ligge?</p></div>
+        <div><b>Hvem får den siste plassen?</b><p>Når flere søker i en fjord med lite kapasitet igjen, holder det ikke at saken går fort. Først til mølla, konkurranse eller størst miljøgevinst per tonn gir ulike vinnere.</p></div>
+        <div><b>Stilltiende godkjenning</b><p>Tjenesteloven § 11 sier at en tillatelse anses gitt når fristen går ut, men § 14 unntar tillatelser som er begrenset i antall på grunn av knappe naturressurser. Forslaget lar derfor ikke vedtak passere på frist. Er gebyr og flytting av saken sterkt nok?</p></div>
+        <div><b>Samisk konsultasjon</b><p>Etter sameloven kapittel 4 skal konsultasjoner ikke avsluttes så lenge partene antar at enighet er mulig. Det passer ikke med harde frister og må få et eget steg utenfor fristklokken.</p></div>
+        <div><b>Vannforskriften i lukkede fjorder</b><p>Avslaget i Lysefjorden bygger på at tilstanden ikke skal bli dårligere. Kan et regnskap gi plass til nytt når noe gammelt tas ut, og hvem skal i så fall gå foran?</p></div>
+        <div><b>Hvem eier saken</b><p>Fylkeskommunen koordinerer uten myndighet over etatene. Skal ansvaret ligge der, i et nytt direktorat eller hos en utpekt etat?</p></div>
         <div><b>Rettssikkerhet og innsyn</b><p>Klageadgang, offentleglova og Århuskonvensjonen når AI grupperer innspill og lager utkast. Hva må dokumenteres for at vedtaket skal tåle en klage?</p></div>
-        <div><b>Havbruk til havs</b><p>Ingen kommune og ingen kystsoneplan. Tre områder kan lyses ut etter kongelig resolusjon 27. februar 2026. Et rent ark for en statlig, digital prosess?</p></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 FORSLAGET ============ -->
+<section class="chapter" id="forslaget" data-slide>
+  <div class="wrap">
+    <div class="chapter-head">
+      <p class="eyebrow"><b>Kapittel 7</b> · Forslaget</p>
+      <h2>Tre ting som kan bestemmes nå</h2>
+      <p class="lede">Stortinget har allerede bedt om raskere og mer samordnet behandling. Dette er en måte å begynne på som er liten nok til å prøves, og som kan stoppes.</p>
+    </div>
+    <ol class="asks">
+      <li><h3>Publiser tallene</h3><p>Nærings- og fiskeridepartementet publiserer tid per etat og embete hvert kvartal, med median, snitt og de tyngste 10 prosentene.</p><p class="small">Grunnlag: rapporteringen fylkeskommunene allerede gjør gjennom FAKS.</p></li>
+      <li><h3>Prøv det i ett fylke</h3><p>Ett fylke og de fire etatene kjører planavklarte saker etter den nye arbeidsformen i tolv måneder: felles mappe fra dag 1, faste møter og konklusjon når høringen er ferdig.</p><p class="small">Grunnlag: dagens regler, Trøndelagsmodellen og Stortingets vedtak 1044.</p></li>
+      <li><h3>Avklar regnskapet</h3><p>Miljødirektoratet og Havforskningsinstituttet får i oppdrag å avklare hva et resipientregnskap må inneholde for å kunne brukes etter §&nbsp;34&#8209;2, med én fjord som første tilfelle.</p><p class="small">Grunnlag: rapporten om Hardangerfjorden fra 2025 og ÅRSAK-prosjektet fra 2026.</p></li>
+    </ol>
+
+    <div class="sub" id="pilot" data-slide>
+      <div class="sub-head">
+        <p class="eyebrow">Slik vet vi om piloten virker</p>
+        <h3>Sju mål, og bare tre av dem handler om tid</h3>
+        <p>Tersklene er forslag og bør settes sammen med dem som skal delta.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="ds-table pilot-table">
+          <thead><tr><th>Mål</th><th>Hva det viser</th><th>Forslag til terskel</th></tr></thead>
+          <tbody>
+            <tr><td>Andel saker ferdig innen 22 uker</td><td>Om dagens ramme holdes</td><td>Minst 80 %</td></tr>
+            <tr><td>Tid for de tyngste 10 prosentene</td><td>Om de lange sakene blir kortere</td><td>Halvert mot året før</td></tr>
+            <tr><td>Etatenes tid etter høringen</td><td>Om fire uker er realistisk</td><td>Fire uker i standardsaker</td></tr>
+            <tr><td>Vedtak som oppheves etter klage</td><td>Om kvaliteten holder</td><td>Ikke flere enn før</td></tr>
+            <tr><td>Høringstema som er besvart i vedtaket</td><td>Om høringen er reell</td><td>Alle</td></tr>
+            <tr><td>Anslått mot målt utslipp og tilstand</td><td>Om regnskapet treffer</td><td>Publiseres, uansett resultat</td></tr>
+            <tr><td>Timer per sak i hver etat</td><td>Om tid spares eller bare flyttes</td><td>Måles fra dag 1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout" style="margin-top:2rem">Piloten stoppes hvis flere vedtak oppheves etter klage, eller hvis etatene melder at fristen går ut over de faglige vurderingene.</p>
     </div>
   </div>
 </section>
@@ -604,48 +747,64 @@
 <footer class="foot" id="kilder">
   <div class="wrap">
     <h2>Kilder</h2>
-    <p class="small" style="margin-top:.5rem;max-width:44rem">Reelle tall er hentet fra kildene under. Tenkte søknader, fjorder, etatsutkast og høringsinnspill er merket <span class="ds-tag" data-size="sm" data-color="warning">Eksempel</span> og er laget for å vise hvordan systemet kan virke.</p>
+    <p class="small" style="margin-top:.5rem;max-width:44rem">Reelle tall er hentet fra kildene under. Tenkte søknader, fjorder, etatsutkast og høringsinnspill er merket <span class="ds-tag" data-size="sm" data-color="warning">Eksempel</span> og er laget for å vise hvordan systemet kan virke. Regneeksempler bygger på reelle snittider, men er våre egne.</p>
     <div class="src-groups">
       <div>
-        <h3>Saksbehandlingstid og saker</h3>
+        <h3>Tid og årsaker</h3>
         <ul>
-          <li><a href="https://www.ks.no/contentassets/dffd65c0117d413b8e9a88b1717d4501/utfordringer-knyttet-til-lang-saksbehandlingstid-hos-sektormyndighetene-i-akvakultur.pdf">KS: Utfordringer knyttet til lang saksbehandlingstid hos sektormyndighetene i akvakultursaker (27.06.2025)</a></li>
-          <li><a href="https://ilaks.no/fortviler-over-seig-saksbehandling-i-nordland-vi-ma-na-slakte-ut-fisk-for-tidlig/">iLaks: Seig saksbehandling i Nordland til frustrasjon (03.05.2024)</a></li>
-          <li><a href="https://www.statsforvalteren.no/nordland/miljo-og-klima/akvakultur/">Statsforvalteren i Nordland: Akvakultur</a></li>
-          <li><a href="https://www.sivilombudet.no/uttalelser/omgjoring-av-vedtak-i-sak-om-utviklingstillatelser-i-akvakultursektoren-blar-as/">Sivilombudet: Omgjøring av vedtak i sak om utviklingstillatelser, Blár AS (31.05.2024)</a></li>
-          <li><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Sporsmal/Skriftlige-sporsmal-og-svar/Skriftlig-sporsmal/?qnid=98726">Stortinget: Skriftlig spørsmål om Sivilombudets uttalelse i Blár-saken (Dokument 15:544, 2024–2025)</a></li>
-          <li><a href="https://ilaks.no/offshore-losning-til-havs-far-93-utviklingskonsesjoner/">iLaks: Offshore-løsning til havs får 9,3 utviklingskonsesjoner (02.12.2025)</a></li>
-          <li><a href="https://ilaks.no/stordal-ordforer-raser-over-treg-konsesjonsbehandling-dette-er-rett-og-slett-uakseptabelt/">iLaks: Stordal-ordfører raser over treg konsesjonsbehandling (30.01.2019)</a></li>
-          <li><a href="https://ilaks.no/over-tre-ar-etter-at-norsk-sjomat-sokte-om-visningstillatelse-fikk-selskapet-positivt-svar/">iLaks: Over tre år etter at Norsk Sjømat søkte om visningstillatelse, fikk selskapet positivt svar (19.06.2019)</a></li>
-          <li><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Sporsmal/Skriftlige-sporsmal-og-svar/Skriftlig-sporsmal/?qnid=64755">Stortinget: Skriftlig spørsmål om Norsk Sjømats visningstillatelser (Dokument 15:1356, 2020–2021)</a></li>
-          <li><a href="https://ilaks.no/soknader-om-lokaliteter-fylkeskommunene-ma-folge-loven-nar-lokaliteter-skal-godkjennes/">iLaks: Fylkeskommunene må følge loven når lokaliteter skal godkjennes (22.10.2021)</a></li>
-          <li><a href="https://www.statsforvalteren.no/contentassets/28fc07662bae4de79337c866fc3bb9dd/vedtak-om-avslag-pa-soknad-om-utviding-av-oppdrettsanlegg-for-eide-fjordbruk-as-pa-lokaliteten-brandaskuta-i-kvinnherad-kommune.pdf">Statsforvalteren i Vestland: Vedtak om avslag, Brandaskuta (26.03.2026)</a></li>
-          <li><a href="https://ilaks.no/eide-fikk-avslag-pa-soknader-om-fem-lokaliteter-for-det-lukkede-anlegget-watermoon/">iLaks: Eide fikk avslag på søknader om fem lokaliteter</a></li>
+          <li><a href="https://samforsk.no/uploads/files/Osmundsen-Olsen_-Evaluering-av-fylkeskommunenes-akvakulturforvaltning_NTNU-Samfunnsforskning-AS_2025.pdf">NTNU Samfunnsforskning: Evaluering av fylkeskommunenes akvakulturforvaltning (2025)</a></li>
+          <li><a href="https://www.ks.no/contentassets/dffd65c0117d413b8e9a88b1717d4501/utfordringer-knyttet-til-lang-saksbehandlingstid-hos-sektormyndighetene-i-akvakultur.pdf">KS: Utfordringer knyttet til lang saksbehandlingstid hos sektormyndighetene (27.06.2025)</a></li>
+          <li><a href="https://akvaplan.niva.no/en/nyhet/2026-08-31/lokalitetsklarering-for-havbruk-veien-mot-storre-forutsigbarhet-512329">Akvaplan-niva: Lokalitetsklarering for havbruk, om ÅRSAK-prosjektet (31.08.2026)</a></li>
+          <li><a href="https://nofima.com/publication/902369/">Nofima: Konsekvensutredning – verktøy for mer bærekraftig akvakultur (2011)</a></li>
+          <li><a href="https://www.riksrevisjonen.no/rapporter-mappe/no-2022-2023/myndighetenes-arbeid-med-fiskehelse-og-fiskevelferd-i-havbruksnaringen/">Riksrevisjonen: Dokument 3:12 (2022–2023)</a></li>
+          <li><a href="https://www.regjeringen.no/no/dokumenter/nou-2023-23/id2995224/">NOU 2023:23 Helhetlig forvaltning av akvakultur</a></li>
+          <li><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Vedtak/Vedtak/Sak/?p=103178">Stortinget: Vedtak 1039–1047 til havbruksmeldingen (juni 2025)</a></li>
         </ul>
       </div>
       <div>
-        <h3>Regelverk og systemet</h3>
+        <h3>Sakene</h3>
         <ul>
-          <li><a href="https://lovdata.no/dokument/SF/forskrift/2010-05-18-708">Lovdata: Tidsfristforskriften</a></li>
-          <li><a href="https://lovdata.no/dokument/NL/lov/2009-06-19-103">Lovdata: Tjenesteloven</a></li>
-          <li><a href="https://lovdata.no/dokument/NL/lov/1987-06-12-56">Lovdata: Sameloven, kapittel 4 om konsultasjoner</a></li>
-          <li><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Saker/Sak/?p=103178">Stortinget: Havbruksmeldingen, Innst. 525 S (2024–2025)</a></li>
-          <li><a href="https://www.miljodirektoratet.no/ansvarsomrader/overvaking-arealplanlegging/arealplanlegging/konsekvensutredninger/utredningsprosessen/utredningsprosessen/1.4-behandle-plan-tiltak">Miljødirektoratet: Høring av konsekvensutredning (KU-forskriften § 25)</a></li>
-          <li><a href="https://www.regjeringen.no/contentassets/2268b51d73e34b44bb21cb2abe920c05/advokatforeningen.pdf">Advokatforeningen: Høringsuttalelse om automatisering i ny forvaltningslov</a></li>
-          <li><a href="https://www.riksrevisjonen.no/rapporter-mappe/no-2022-2023/myndighetenes-arbeid-med-fiskehelse-og-fiskevelferd-i-havbruksnaringen/">Riksrevisjonen: Dokument 3:12 (2022–2023)</a></li>
-          <li><a href="https://www.regjeringen.no/no/dokumenter/nou-2023-23/id2995224/">NOU 2023:23 Helhetlig forvaltning av akvakultur</a></li>
-          <li><a href="https://nofima.com/publication/902369/">Nofima: Konsekvensutredning – verktøy for mer bærekraftig akvakultur (2011)</a></li>
-          <li><a href="https://samforsk.no/uploads/files/Osmundsen-Olsen_-Evaluering-av-fylkeskommunenes-akvakulturforvaltning_NTNU-Samfunnsforskning-AS_2025.pdf">NTNU Samfunnsforskning: Evaluering av fylkeskommunenes akvakulturforvaltning (2025)</a></li>
-          <li><a href="https://lovdata.no/dokument/NL/lov/2025-06-20-81">Lovdata: Forvaltningsloven (lov 20. juni 2025 nr. 81)</a></li>
-          <li><a href="https://lovdata.no/dokument/LTI/forskrift/2026-01-22-80">Lovdata: Endring i forurensningsforskriften (22.01.2026 nr. 80)</a></li>
+          <li><a href="https://www.statsforvalteren.no/contentassets/28fc07662bae4de79337c866fc3bb9dd/vedtak-om-avslag-pa-soknad-om-utviding-av-oppdrettsanlegg-for-eide-fjordbruk-as-pa-lokaliteten-brandaskuta-i-kvinnherad-kommune.pdf">Statsforvalteren i Vestland: Vedtak om avslag, Brandaskuta (26.03.2026)</a></li>
+          <li><a href="https://www.statsforvalteren.no/siteassets/rogaland/miljo/forureining/vedtak-om-avslag---grieg-seafood-rogaland-as-sandnes---ny-lokalitet-akvakultur-oppdrett-laks-mulen-i-lysefjorden.pdf">Statsforvalteren i Rogaland: Vedtak om avslag, Mulen i Lysefjorden (23.10.2026)</a></li>
+          <li><a href="https://ilaks.no/statsforvalteren-dette-er-ikke-et-nei-til-lukket-oppdrett/">iLaks: Dette er ikke et nei til lukket oppdrett (30.10.2026)</a></li>
+          <li><a href="https://ilaks.no/fortviler-over-seig-saksbehandling-i-nordland-vi-ma-na-slakte-ut-fisk-for-tidlig/">iLaks: Seig saksbehandling i Nordland til frustrasjon (03.05.2024)</a></li>
+          <li><a href="https://www.sivilombudet.no/uttalelser/omgjoring-av-vedtak-i-sak-om-utviklingstillatelser-i-akvakultursektoren-blar-as/">Sivilombudet: Omgjøring av vedtak om utviklingstillatelser, Blár AS (31.05.2024)</a></li>
+          <li><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Sporsmal/Skriftlige-sporsmal-og-svar/Skriftlig-sporsmal/?qnid=98726">Stortinget: Skriftlig spørsmål om Blár-saken (Dokument 15:544, 2024–2025)</a></li>
+          <li><a href="https://ilaks.no/offshore-losning-til-havs-far-93-utviklingskonsesjoner/">iLaks: Offshore-løsning til havs får 9,3 utviklingskonsesjoner (02.12.2025)</a></li>
+          <li><a href="https://ilaks.no/soknader-om-lokaliteter-fylkeskommunene-ma-folge-loven-nar-lokaliteter-skal-godkjennes/">iLaks: Debattinnlegg om akvakulturloven § 15 (22.10.2021)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Regelverk</h3>
+        <ul>
+          <li><a href="https://lovdata.no/dokument/SF/forskrift/2010-05-18-708">Tidsfristforskriften</a></li>
+          <li><a href="https://lovdata.no/dokument/NL/lov/2005-06-17-79">Akvakulturloven</a></li>
+          <li><a href="https://lovdata.no/dokument/SF/forskrift/2004-06-01-931/§34-2">Forurensningsforskriften §&nbsp;34&#8209;2</a></li>
+          <li><a href="https://lovdata.no/dokument/LTI/forskrift/2026-01-22-80">Endring i forurensningsforskriften (22.01.2026)</a></li>
+          <li><a href="https://lovdata.no/dokument/SF/forskrift/2006-12-15-1446">Vannforskriften</a></li>
+          <li><a href="https://lovdata.no/dokument/SF/forskrift/2017-06-21-854">KU-forskriften</a></li>
+          <li><a href="https://lovdata.no/dokument/NL/lov/2009-06-19-103">Tjenesteloven</a></li>
+          <li><a href="https://lovdata.no/lov/2008-06-27-71/§21-7">Plan- og bygningsloven §&nbsp;21&#8209;7</a></li>
+          <li><a href="https://lovdata.no/dokument/SF/forskrift/2010-03-26-488">Byggesaksforskriften, §&nbsp;7&#8209;6</a></li>
+          <li><a href="https://lovdata.no/dokument/NL/lov/1987-06-12-56">Sameloven, kapittel 4</a></li>
+          <li><a href="https://lovdata.no/dokument/NL/lov/2025-06-20-81">Ny forvaltningslov (ikke i kraft)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Kunnskap og systemer</h3>
+        <ul>
+          <li><a href="https://www.hi.no/hi/nettrapporter/rapport-fra-havforskningen-2025-66">Havforskningsinstituttet: Hardangerfjorden under press (rapport 2025-66)</a></li>
+          <li><a href="https://int-res.com/abstracts/aei/v2/n3/p267-283">Wang mfl. (2012): Utslipp av karbon, nitrogen og fosfor fra norske lakseanlegg</a></li>
+          <li><a href="https://www.gov.uk/government/news/ground-breaking-use-of-ai-saves-taxpayers-money-and-delivers-greater-government-efficiency">GOV.UK: Consult-verktøyet brukt på 50 000 høringssvar</a></li>
           <li><a href="https://sjomatbedriftene.no/i-dag-lanseres-akvakulturportalen">Sjømatbedriftene: Akvakulturportalen lanseres (17.01.2023)</a></li>
           <li><a href="https://www.dibk.no/verktoy-og-veivisere/andre-fagomrader/fellestjenester-bygg/dette-er-fellestjenester-bygg">DiBK: Fellestjenester plan og bygg</a></li>
-          <li><a href="https://ai.gov.uk/our-work/government/">GOV.UK: i.AI-verktøy i offentlig sektor</a></li>
+          <li><a href="https://www.regjeringen.no/contentassets/2268b51d73e34b44bb21cb2abe920c05/advokatforeningen.pdf">Advokatforeningen: Om automatisering i ny forvaltningslov</a></li>
+          <li><a href="https://zoek.officielebekendmakingen.nl/stb-2023-89.html">Nederland: Omgevingswet i kraft 1. januar 2024 (Staatsblad 2023, 89)</a></li>
         </ul>
       </div>
     </div>
     <div class="colophon">
-      <span>Havbruksforvaltning 2.0 · basert på notatet «Havbruksforvaltning 2.0: argumentet for en raskere og bedre prosess» (14.10.2026)</span>
+      <span>Havbruksforvaltning 2.0 · basert på notatet «Havbruksforvaltning 2.0: argumentet for en raskere og bedre prosess» (14.10.2026), revidert desember 2026</span>
       <a href="#start">Til toppen ↑</a>
     </div>
   </div>
