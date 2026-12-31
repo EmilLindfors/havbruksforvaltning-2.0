@@ -34,6 +34,7 @@ Mappen kan også lastes opp til en hvilken som helst annen statisk vert.
   tid er målt fra de får høringsmerknadene. KS oppgir ikke dette. De to funksjonene må endres sammen.
 - **Resipientmodellen** (`BODIES` og `STOFF`) har oppdiktede fjorder og kapasiteter. Andelen partikler (`part`) er regnet
   fra Wang mfl. (2012). Marginen på 80 % er valgt for eksemplet.
-- **Auksjonstallene** kommer fra departementets høringsnotat (2018–2024) og iLaks (2026). At auksjon skal brukes per fjord,
-  er et forslag og ikke dagens ordning.
+- **Auksjonstallene** kommer fra departementets høringsnotat (2018–2024) og iLaks (2026). At auksjon skal brukes per fjord
+  og gjelde utslipp, er et forslag og ikke dagens ordning. Regneeksemplet (1 670, 2 680 tonn og 19 %) følger av `STOFF`
+  med 60 % oppsamling og må endres sammen med den.
 - Tenkte søknader, fjorder, etatsutkast og høringsinnspill er merket «Eksempel» på siden.

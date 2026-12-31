@@ -921,7 +921,7 @@
         const alone = applyAction(body, a, m, r, false);
         const queueIsWhy = q && STOFF.every((s) => alone[s.k].after <= body.cap[s.k] + 1e-9);
         if (queueIsWhy) {
-          set('danger', 'Alene får søknaden plass. Sammen med køen gjør den ikke det.', `Kapasiteten for ${names} rekker ikke til alle. Regnskapet viser konflikten. Forslaget er at høyeste bud avgjør, og at bare anlegg som får plass alene, kan by.`);
+          set('danger', 'Alene får søknaden plass. Sammen med køen gjør den ikke det.', `Kapasiteten for ${names} rekker ikke til alle. Regnskapet viser konflikten. Forslaget er at høyeste bud per kilo utslipp avgjør, og at bare anlegg som får plass alene, kan by.`);
         } else {
           const closed = a === 'closed';
           const same = maxMtb(body, closed, r, q);
