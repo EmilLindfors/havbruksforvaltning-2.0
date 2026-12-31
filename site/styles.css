@@ -563,6 +563,12 @@ strong { font-weight: 600; }
 .precedent-bars.sold > div span { grid-column: auto; }
 .precedent-text ul { padding-left: 1.1rem; display: grid; gap: .4rem; }
 .auction-table th[scope="row"] { text-align: left; font-weight: 600; }
+.deduction > * + * { margin-top: .9rem; }
+.deduction-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem 1rem; }
+.deduction h4 { font-size: var(--fs-lg); font-weight: 600; }
+.deduction ul { padding-left: 1.1rem; display: grid; gap: .4rem; }
+@media (max-width: 640px) { .deduction .table-scroll .ds-table { min-width: 0; font-size: .85rem; } .deduction .ds-table :is(th, td) { padding-inline: .35rem; } }
+.deduction ul b { color: var(--ink); font-weight: 600; }
 .byline { margin-top: 1.25rem; }
 @media (max-width: 820px) { .precedent { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 460px) { .precedent-bars > div { grid-template-columns: minmax(0, 1fr) 4.75rem; gap: .2rem .6rem; } .precedent-bars > div span { grid-column: 1 / -1; } }

@@ -37,4 +37,6 @@ Mappen kan også lastes opp til en hvilken som helst annen statisk vert.
 - **Auksjonstallene** kommer fra departementets høringsnotat (2018–2024) og iLaks (2026). At auksjon skal brukes per fjord
   og gjelde utslipp, er et forslag og ikke dagens ordning. Regneeksemplet (1 670, 2 680 tonn og 19 %) følger av `STOFF`
   med 60 % oppsamling og må endres sammen med den.
+  Fradraget på høyst halve budet er en valgt sats. I eksemplet er 270 mill. = 1 000 tonn til minsteprisen i 2026, mens
+  20 og 100 mill. er oppdiktet.
 - Tenkte søknader, fjorder, etatsutkast og høringsinnspill er merket «Eksempel» på siden.
