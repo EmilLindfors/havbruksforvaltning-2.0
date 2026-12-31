@@ -425,6 +425,7 @@
         story: [
           'Roxel Aqua, i dag Blár, søkte i november 2017 om 14 utviklingstillatelser. Fiskeridirektoratet svarte på ett år. Resten av tiden gikk til klage, omgjøring og ny behandling.',
           'Særtillatelser er ikke omfattet av tidsfristforskriften. Saken viser derfor et annet hull enn lokalitetssakene: når departementet er klageinstans, finnes det ingen frist.',
+          'Blár er ikke alene. Av 104 søknader om utviklingstillatelser i 2015–2017 ble 70 avslått og påklaget, og i 2023 var fortsatt ikke alle klagene avgjort.',
         ],
         events: [
           { d: 'November 2017', t: 'Søknad om 14 utviklingstillatelser.' },
@@ -435,7 +436,7 @@
           { d: 'November 2025', t: 'Blár får 9,3 av 14 omsøkte tillatelser.', end: true },
         ],
         newSys: 'Klageinstansen får hele sakmappen med en gang og en frist som også gjelder departementet.',
-        src: 'Sivilombudet, sak 2022/6056; Stortinget, Dokument 15:544 (2024–2025); iLaks 02.12.2025',
+        src: 'Sivilombudet, sak 2022/6056; Stortinget, Dokument 15:544 (2024–2025); iLaks 02.12.2025; NOU 2023:23, kap. 15.4.5',
       },
       {
         id: 'p15', name: 'Akvakulturloven § 15', sub: 'Plan og lokalitet samtidig',

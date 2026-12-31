@@ -649,3 +649,14 @@ strong { font-weight: 600; }
 .verdict b, .verdict span { display: block; }
 .verdict b { font-weight: 600; margin-bottom: .2rem; }
 .verdict .small { color: inherit; opacity: .85; }
+
+/* Svar til Havbruksutvalget: radene stables på små skjermer, så svaret alltid er synlig */
+.reply-table td { vertical-align: top; }
+@media (max-width: 640px) {
+  .table-scroll .reply-table { display: block; min-width: 0; }
+  .reply-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .reply-table tbody, .reply-table tr, .reply-table td { display: block; min-width: 0; }
+  .reply-table tr { padding: .75rem 0; border-bottom: 1px solid var(--ds-color-neutral-border-subtle); }
+  .reply-table td { padding: 0; border: 0; }
+  .reply-table td + td { margin-top: .35rem; padding-left: .75rem; border-left: 3px solid var(--ds-color-accent-base-default); }
+}
